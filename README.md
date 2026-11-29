@@ -1,0 +1,80 @@
+# PageTurn Clone
+
+A personal, free replacement for PageTurn, the hands-free sheet music turner. Open a PDF and turn pages with your face, no subscription, no pedal, no hands off the instrument.
+
+This is a personal tool, not an App Store product. It costs nothing to run on your own devices.
+
+## Phase 0: prove the camera sees your face
+
+This branch is Phase 0 only, the ARKit test harness from the build guide. It does one thing: run an ARKit face tracking session and show the live blend shape values on screen, with the gesture detector wired up so you can see a wink or mouth shift register as a page turn event.
+
+There is no PDF viewer yet. That is Phase 1.
+
+## What you need
+
+- A Mac with Xcode 15 or newer.
+- An iPhone X or newer, or an iPad Pro with Face ID. Face tracking needs a TrueDepth camera, so it cannot run in the simulator or on devices without Face ID.
+- A free Apple ID for signing. The $99/year developer program is not needed to run this on your own devices.
+
+## Open and run
+
+1. Open `PageTurnClone.xcodeproj` in Xcode.
+2. Select your iPhone or iPad as the run destination. Do not use a simulator, face tracking needs the TrueDepth camera.
+3. In Signing and Capabilities, pick your Apple ID as the team. If Xcode asks, change the bundle identifier to something unique to you.
+4. Press Run.
+
+The first launch asks for camera permission. Say yes, the app cannot track your face without it.
+
+## What to expect on screen
+
+- Tracking Status: Face Detected when your face is in frame, No Face in Frame when it is not.
+- Last Gesture: the most recent page turn event, Next Page or Previous Page, and when it fired.
+- Gesture Mode: Mouth, Wink, or Both. Mouth is the default.
+- Live Blend Shapes: ten values from 0 to 1, each with a bar and its resting baseline. The rest number is what the detector measures against, so watch it while you sit at your normal reading distance.
+- Controls: Reset Baseline re-learns the resting values from your current face. Pause Tracking stops the camera session.
+
+Try it: push your lips to the right and hold for a beat, and Last Gesture should say Next Page. Push them left for Previous Page. Or switch to Wink mode and wink one eye. A normal blink does nothing on purpose, both eyes move together, so it is ignored.
+
+## Project layout
+
+- `PageTurnClone/`: the app target. SwiftUI views plus the face tracking code.
+  - `PageTurnCloneApp.swift`: app entry point.
+  - `ContentView.swift`: starts and stops the session, shows the debug view or the unsupported-device message.
+  - `DebugView.swift`: the Phase 0 screen.
+  - `FaceTracker.swift`: the ARKit session wrapper. The only file that imports ARKit.
+  - `BlendShapeReading.swift`: one frame of blend shape values, no ARKit types.
+  - `GestureRecognizer.swift`: pure gesture logic, no ARKit dependency, fully unit tested.
+- `PageTurnCloneTests/`: XCTest target. `GestureRecognizerTests.swift` runs scripted number sequences through the recognizer, no camera needed.
+- `docs/ARCHITECTURE.md`: the architecture file, written on day one per the project-architecture-file skill.
+- `docs/PHASE0.md`: what Phase 0 covers and how to verify it.
+- `skills/`: skill folders copied from the Skills repo. See `AGENTS.md`.
+- `ledger/`: agent work log, per the ai-ledger-handoff skill.
+
+## Run the tests
+
+In Xcode, Product, Test, or press Cmd-U. The tests feed scripted blink, wink, and mouth-shift sequences into the recognizer and check it fires exactly when it should. No device or camera needed.
+
+## Skills used
+
+Copied from masontuft/Skills, skill folders only, never the root README, AGENTS.md, or CLAUDE.md:
+
+- `coding-style-preferences`: four-space indentation, no shorthand, camelCase variables, PascalCase classes.
+- `typography-modified-chicago-case`: UI headings in Modified Chicago Case.
+- `ui-design-foundations`: accessibility floors, semantic tokens, one-accent palette.
+- `ui-design-mobile`: mobile-first layout, safe areas, Dynamic Type, 44 pt targets.
+- `project-architecture-file`: architecture file on day one, before features.
+- `ai-ledger-handoff`: ledger entries after each segment of work.
+
+## Open questions
+
+These need Mason, not guesses. They are also in `docs/ARCHITECTURE.md`.
+
+- Which device will you mainly use: iPhone or iPad?
+- Mouth shift or wink as the default gesture?
+- PDF-only for v1, or do you need EPUBs?
+- Which palette from the foundations library: health, premium, or enterprise?
+- Personal tool only, or App Store eventually?
+
+## Full build guide
+
+The step-by-step guide for the whole app lives outside this repo at `~/workspace/your_files/pageturn-clone-build-guide.md`.

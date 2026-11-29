@@ -1,0 +1,133 @@
+import SwiftUI
+
+/// Phase 0 debug screen: live blend shape values, the resting baseline
+/// for each tracked value, the last detected gesture, and the controls to
+/// change gesture mode, reset the baseline, and pause tracking.
+///
+/// Layout follows the ui-design-mobile skill: one scrolling column that
+/// works in portrait and landscape, system text styles so Dynamic Type
+/// works, and controls at least 44 pt tall.
+struct DebugView: View {
+    @ObservedObject var tracker: FaceTracker
+    @State private var isPaused = false
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 24) {
+                    statusSection
+                    gestureSection
+                    modeSection
+                    blendShapesSection
+                    controlsSection
+                    privacyNote
+                }
+                .padding()
+            }
+            .navigationTitle("Face Tracking Test")
+        }
+    }
+
+    private var statusSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Tracking Status")
+                .font(.headline)
+            HStack(spacing: 8) {
+                Circle()
+                    .fill(tracker.faceDetected ? Color.green : Color.red)
+                    .frame(width: 12, height: 12)
+                Text(tracker.faceDetected ? "Face Detected" : "No Face in Frame")
+            }
+            Text("Keep your face in front of the camera. If you turn away, tracking stops and the gesture detector resets.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    private var gestureSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Last Gesture")
+                .font(.headline)
+            if let gesture = tracker.lastGesture, let time = tracker.lastGestureAt {
+                Text(gesture == .nextPage ? "Next Page" : "Previous Page")
+                    .font(.title3)
+                Text("Detected at \(time, style: .time)")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            } else {
+                Text("None yet. Try a wink or a mouth shift.")
+                    .foregroundStyle(.secondary)
+            }
+            Text("Phase 0 only detects gestures. There is no PDF viewer yet, so nothing turns.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    private var modeSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Gesture Mode")
+                .font(.headline)
+            Picker("Gesture Mode", selection: $tracker.gestureMode) {
+                Text("Mouth").tag(GestureMode.mouth)
+                Text("Wink").tag(GestureMode.wink)
+                Text("Both").tag(GestureMode.both)
+            }
+            .pickerStyle(.segmented)
+            .accessibilityLabel("Gesture mode")
+        }
+    }
+
+    private var blendShapesSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Live Blend Shapes")
+                .font(.headline)
+            Text("Values run 0 to 1. The rest number is the resting baseline the detector measures against.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+            ForEach(tracker.reading.displayedValues, id: \.name) { item in
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack {
+                        Text(item.name)
+                        Spacer()
+                        if let baseline = tracker.baselines[item.name] {
+                            Text("rest \(String(format: "%.2f", baseline))")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                        Text(String(format: "%.2f", item.value))
+                            .monospacedDigit()
+                    }
+                    ProgressView(value: Double(item.value))
+                        .accessibilityLabel("\(item.name), \(String(format: "%.2f", item.value))")
+                }
+            }
+        }
+    }
+
+    private var controlsSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Controls")
+                .font(.headline)
+            Button("Reset Baseline") {
+                tracker.resetBaselines()
+            }
+            .frame(minHeight: 44)
+            Button(isPaused ? "Resume Tracking" : "Pause Tracking") {
+                if isPaused {
+                    tracker.start()
+                } else {
+                    tracker.stop()
+                }
+                isPaused.toggle()
+            }
+            .frame(minHeight: 44)
+        }
+    }
+
+    private var privacyNote: some View {
+        Text("Face data stays on this device. Nothing is recorded or sent anywhere.")
+            .font(.footnote)
+            .foregroundStyle(.secondary)
+    }
+}
