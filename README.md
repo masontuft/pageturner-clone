@@ -13,13 +13,13 @@ There is no PDF viewer yet. That is Phase 1.
 ## What you need
 
 - A Mac with Xcode 15 or newer.
-- An iPhone X or newer, or an iPad Pro with Face ID. Face tracking needs a TrueDepth camera, so it cannot run in the simulator or on devices without Face ID.
+- A physical iPhone or iPad with an A12 Bionic chip or newer. A TrueDepth (Face ID) camera is not required, so an iPad Air qualifies if its chip does. Face tracking cannot run in the simulator.
 - A free Apple ID for signing. The $99/year developer program is not needed to run this on your own devices.
 
 ## Open and run
 
 1. Open `PageTurnClone.xcodeproj` in Xcode.
-2. Select your iPhone or iPad as the run destination. Do not use a simulator, face tracking needs the TrueDepth camera.
+2. Select your iPhone or iPad as the run destination. Do not use a simulator, face tracking needs a real camera.
 3. In Signing and Capabilities, pick your Apple ID as the team. If Xcode asks, change the bundle identifier to something unique to you.
 4. Press Run.
 

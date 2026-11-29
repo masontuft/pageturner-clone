@@ -38,7 +38,7 @@ SwiftUI with an ObservableObject session layer. Views are functions of state. `F
 
 ## Open questions
 
-- Which device will Mason mainly use: iPhone or iPad, and does it have Face ID?
+- Which device will Mason mainly use: iPhone or iPad?
 - Mouth shift or wink as the default gesture?
 - PDF-only for v1, or EPUBs too?
 - Personal tool only, or App Store eventually?

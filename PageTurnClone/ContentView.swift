@@ -34,16 +34,16 @@ struct ContentView: View {
     }
 }
 
-/// Shown on devices with no TrueDepth camera. Face tracking cannot run
-/// there, and ARFaceTrackingConfiguration.isSupported is false.
+/// Shown when ARFaceTrackingConfiguration.isSupported is false, as it is in
+/// the simulator and on devices older than the A12 Bionic chip.
 struct UnsupportedDeviceView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 Text("Face Tracking Not Supported")
                     .font(.title2)
-                Text("This device has no TrueDepth camera, so face tracking cannot run here. It needs an iPhone X or newer, or an iPad Pro with Face ID.")
-                Text("Run this app on a device with Face ID to see live blend shape values.")
+                Text("Face tracking cannot run here. It needs a physical iPhone or iPad with an A12 Bionic chip or newer.")
+                Text("Run this app on a supported device to see live blend shape values.")
                     .foregroundStyle(.secondary)
             }
             .padding()

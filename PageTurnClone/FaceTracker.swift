@@ -29,8 +29,8 @@ final class FaceTracker: NSObject, ObservableObject, ARSessionDelegate {
         session.delegate = self
     }
 
-    /// Start the TrueDepth session. Does nothing on devices without a
-    /// TrueDepth camera, or if the session is already running.
+    /// Start the face tracking session. Does nothing on unsupported
+    /// devices, or if the session is already running.
     func start() {
         guard isSupported, !isRunning else { return }
         let configuration = ARFaceTrackingConfiguration()
