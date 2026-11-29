@@ -15,6 +15,7 @@ final class FaceTracker: NSObject, ObservableObject, ARSessionDelegate {
     @Published private(set) var baselines: [String: Float] = [:]
     @Published private(set) var lastGesture: PageTurnGesture?
     @Published private(set) var lastGestureAt: Date?
+    @Published private(set) var isSimulating = false
 
     @Published var gestureMode: GestureMode = .both {
         didSet { recognizer.mode = gestureMode }
@@ -54,6 +55,39 @@ final class FaceTracker: NSObject, ObservableObject, ARSessionDelegate {
         recognizer.reset()
         baselines = [:]
     }
+
+    /// Run one frame through the recognizer and publish the result. ARKit
+    /// frames and simulated frames both come through here.
+    func process(_ reading: BlendShapeReading, at time: Date) {
+        let event: PageTurnGesture? = recognizer.update(with: reading, at: time)
+        faceDetected = true
+        self.reading = reading
+        baselines = recognizer.displayedBaselines
+        if let detectedGesture = event {
+            lastGesture = detectedGesture
+            lastGestureAt = Date()
+        }
+    }
+
+#if targetEnvironment(simulator)
+    /// Play a scripted gesture in real time, so the values move on screen.
+    /// The recognizer is given the script's own timestamps, so a late wake
+    /// from sleep cannot change how long the gesture appears to be held.
+    @MainActor
+    func play(_ gesture: SimulatedGesture) async {
+        guard !isSimulating else { return }
+        isSimulating = true
+        lastGesture = nil
+        lastGestureAt = nil
+        let start: Date = Date()
+        for frame in gesture.frames {
+            process(frame.reading, at: start.addingTimeInterval(frame.offset))
+            try? await Task.sleep(for: .seconds(1.0 / 60.0))
+        }
+        faceDetected = false
+        isSimulating = false
+    }
+#endif
 
     // MARK: - ARSessionDelegate
 
@@ -110,14 +144,7 @@ final class FaceTracker: NSObject, ObservableObject, ARSessionDelegate {
                 cheekPuff: shapes[.cheekPuff]?.floatValue ?? 0,
                 tongueOut: shapes[.tongueOut]?.floatValue ?? 0
             )
-            let event = self.recognizer.update(with: reading, at: Date())
-            self.faceDetected = true
-            self.reading = reading
-            self.baselines = self.recognizer.displayedBaselines
-            if let event {
-                self.lastGesture = event
-                self.lastGestureAt = Date()
-            }
+            self.process(reading, at: Date())
         }
     }
 

@@ -2,18 +2,23 @@ import SwiftUI
 
 /// Phase 0 root view. Starts the face tracking session when it appears,
 /// stops it when it disappears or the app backgrounds, and shows either
-/// the debug view or the unsupported-device message.
+/// the debug view or the unsupported-device message. The simulator always
+/// gets the debug view, which has buttons that stand in for the camera.
 struct ContentView: View {
     @StateObject private var tracker = FaceTracker()
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         Group {
+#if targetEnvironment(simulator)
+            DebugView(tracker: tracker)
+#else
             if tracker.isSupported {
                 DebugView(tracker: tracker)
             } else {
                 UnsupportedDeviceView()
             }
+#endif
         }
         .onAppear {
             tracker.start()
@@ -34,8 +39,8 @@ struct ContentView: View {
     }
 }
 
-/// Shown when ARFaceTrackingConfiguration.isSupported is false, as it is in
-/// the simulator and on devices older than the A12 Bionic chip.
+/// Shown on a real device when ARFaceTrackingConfiguration.isSupported is
+/// false, as it is on devices older than the A12 Bionic chip.
 struct UnsupportedDeviceView: View {
     var body: some View {
         ScrollView {

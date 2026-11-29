@@ -43,12 +43,17 @@ Try it: push your lips to the right and hold for a beat, and Last Gesture should
   - `DebugView.swift`: the Phase 0 screen.
   - `FaceTracker.swift`: the ARKit session wrapper. The only file that imports ARKit.
   - `BlendShapeReading.swift`: one frame of blend shape values, no ARKit types.
+  - `SimulatedGesture.swift`: made-up frames behind the simulator buttons.
   - `GestureRecognizer.swift`: pure gesture logic, no ARKit dependency, fully unit tested.
 - `PageTurnCloneTests/`: XCTest target. `GestureRecognizerTests.swift` runs scripted number sequences through the recognizer, no camera needed.
 - `docs/ARCHITECTURE.md`: the architecture file, written on day one per the project-architecture-file skill.
 - `docs/PHASE0.md`: what Phase 0 covers and how to verify it.
 - `skills/`: skill folders copied from the Skills repo. See `AGENTS.md`.
 - `ledger/`: agent work log, per the ai-ledger-handoff skill.
+
+## Try it in the simulator
+
+The simulator cannot track a face. It shows Simulated Gestures buttons instead: each one feeds scripted values to the real detector. A real device is still needed to check how well it reads your face.
 
 ## Run the tests
 

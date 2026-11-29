@@ -20,12 +20,12 @@ Phase 0 is the ARKit test harness. It exists to de-risk the whole project in one
 
 ## How to verify
 
-1. Run on a real device with an A12 Bionic chip or newer. Face ID is not required. The simulator shows the unsupported-device message, which is also a valid check.
+1. Run on a real device with an A12 Bionic chip or newer. Face ID is not required. The simulator has no face tracking, so it shows the debug screen with Simulated Gestures buttons that feed made-up values to the detector. That checks the logic, not your face.
 2. Face the camera. Tracking Status should say Face Detected and the values should move as you move your face.
 3. Push your lips right and hold for a beat. Last Gesture should say Next Page. Push them left for Previous Page.
 4. Switch to Wink mode. Wink one eye and hold. Right wink is Next Page, left wink is Previous Page.
 5. Blink normally. Nothing should happen. A blink moves both eyes together, and the detector ignores it.
-6. Run the tests with Cmd-U. All eleven tests pass with no camera.
+6. Run the tests with Cmd-U. All tests pass with no camera.
 
 ## Tuning
 
