@@ -2,18 +2,23 @@ import SwiftUI
 
 /// Phase 0 root view. Starts the face tracking session when it appears,
 /// stops it when it disappears or the app backgrounds, and shows either
-/// the debug view or the unsupported-device message.
+/// the debug view or the unsupported-device message. The simulator always
+/// gets the debug view, which has buttons that stand in for the camera.
 struct ContentView: View {
     @StateObject private var tracker = FaceTracker()
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         Group {
+#if targetEnvironment(simulator)
+            DebugView(tracker: tracker)
+#else
             if tracker.isSupported {
                 DebugView(tracker: tracker)
             } else {
                 UnsupportedDeviceView()
             }
+#endif
         }
         .onAppear {
             tracker.start()
@@ -34,16 +39,16 @@ struct ContentView: View {
     }
 }
 
-/// Shown on devices with no TrueDepth camera. Face tracking cannot run
-/// there, and ARFaceTrackingConfiguration.isSupported is false.
+/// Shown on a real device when ARFaceTrackingConfiguration.isSupported is
+/// false, as it is on devices older than the A12 Bionic chip.
 struct UnsupportedDeviceView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 Text("Face Tracking Not Supported")
                     .font(.title2)
-                Text("This device has no TrueDepth camera, so face tracking cannot run here. It needs an iPhone X or newer, or an iPad Pro with Face ID.")
-                Text("Run this app on a device with Face ID to see live blend shape values.")
+                Text("Face tracking cannot run here. It needs a physical iPhone or iPad with an A12 Bionic chip or newer.")
+                Text("Run this app on a supported device to see live blend shape values.")
                     .foregroundStyle(.secondary)
             }
             .padding()

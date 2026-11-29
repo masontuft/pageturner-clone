@@ -13,13 +13,13 @@ There is no PDF viewer yet. That is Phase 1.
 ## What you need
 
 - A Mac with Xcode 15 or newer.
-- An iPhone X or newer, or an iPad Pro with Face ID. Face tracking needs a TrueDepth camera, so it cannot run in the simulator or on devices without Face ID.
+- A physical iPhone or iPad with an A12 Bionic chip or newer. A TrueDepth (Face ID) camera is not required, so an iPad Air qualifies if its chip does. Face tracking cannot run in the simulator.
 - A free Apple ID for signing. The $99/year developer program is not needed to run this on your own devices.
 
 ## Open and run
 
 1. Open `PageTurnClone.xcodeproj` in Xcode.
-2. Select your iPhone or iPad as the run destination. Do not use a simulator, face tracking needs the TrueDepth camera.
+2. Select your iPhone or iPad as the run destination. Do not use a simulator, face tracking needs a real camera.
 3. In Signing and Capabilities, pick your Apple ID as the team. If Xcode asks, change the bundle identifier to something unique to you.
 4. Press Run.
 
@@ -43,12 +43,17 @@ Try it: push your lips to the right and hold for a beat, and Last Gesture should
   - `DebugView.swift`: the Phase 0 screen.
   - `FaceTracker.swift`: the ARKit session wrapper. The only file that imports ARKit.
   - `BlendShapeReading.swift`: one frame of blend shape values, no ARKit types.
+  - `SimulatedGesture.swift`: made-up frames behind the simulator buttons.
   - `GestureRecognizer.swift`: pure gesture logic, no ARKit dependency, fully unit tested.
 - `PageTurnCloneTests/`: XCTest target. `GestureRecognizerTests.swift` runs scripted number sequences through the recognizer, no camera needed.
 - `docs/ARCHITECTURE.md`: the architecture file, written on day one per the project-architecture-file skill.
 - `docs/PHASE0.md`: what Phase 0 covers and how to verify it.
 - `skills/`: skill folders copied from the Skills repo. See `AGENTS.md`.
 - `ledger/`: agent work log, per the ai-ledger-handoff skill.
+
+## Try it in the simulator
+
+The simulator cannot track a face. It shows Simulated Gestures buttons instead: each one feeds scripted values to the real detector. A real device is still needed to check how well it reads your face.
 
 ## Run the tests
 

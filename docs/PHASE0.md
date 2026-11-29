@@ -1,6 +1,6 @@
 # Phase 0: prove the camera sees your face
 
-Phase 0 is the ARKit test harness. It exists to de-risk the whole project in one afternoon: confirm the TrueDepth camera reports blend shape values on Mason's device, and confirm the gesture detector turns those numbers into page turn events without false fires.
+Phase 0 is the ARKit test harness. It exists to de-risk the whole project in one afternoon: confirm the front camera reports blend shape values on Mason's device, and confirm the gesture detector turns those numbers into page turn events without false fires.
 
 ## What is in this phase
 
@@ -8,7 +8,7 @@ Phase 0 is the ARKit test harness. It exists to de-risk the whole project in one
 - A live debug screen showing ten blend shape values as numbers and bars, each with its resting baseline.
 - A pure-logic gesture recognizer with a resting-baseline tracker, a hold requirement, and a cooldown. Wired to the debug screen, so a detected gesture shows as Last Gesture.
 - A gesture mode picker: Mouth, Wink, or Both.
-- A clear message on devices without a TrueDepth camera.
+- A clear message on devices that cannot run face tracking.
 - Unit tests for the recognizer with scripted blink, wink, and mouth-shift sequences.
 
 ## What is not in this phase
@@ -20,12 +20,12 @@ Phase 0 is the ARKit test harness. It exists to de-risk the whole project in one
 
 ## How to verify
 
-1. Run on a real device with Face ID. The simulator shows the unsupported-device message, which is also a valid check.
+1. Run on a real device with an A12 Bionic chip or newer. Face ID is not required. The simulator has no face tracking, so it shows the debug screen with Simulated Gestures buttons that feed made-up values to the detector. That checks the logic, not your face.
 2. Face the camera. Tracking Status should say Face Detected and the values should move as you move your face.
 3. Push your lips right and hold for a beat. Last Gesture should say Next Page. Push them left for Previous Page.
 4. Switch to Wink mode. Wink one eye and hold. Right wink is Next Page, left wink is Previous Page.
 5. Blink normally. Nothing should happen. A blink moves both eyes together, and the detector ignores it.
-6. Run the tests with Cmd-U. All eleven tests pass with no camera.
+6. Run the tests with Cmd-U. All tests pass with no camera.
 
 ## Tuning
 

@@ -16,6 +16,11 @@ struct DebugView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
                     statusSection
+#if targetEnvironment(simulator)
+                    // Above Last Gesture, so the buttons do not move when
+                    // its text changes height.
+                    simulatorSection
+#endif
                     gestureSection
                     modeSection
                     blendShapesSection
@@ -77,6 +82,32 @@ struct DebugView: View {
             .accessibilityLabel("Gesture mode")
         }
     }
+
+#if targetEnvironment(simulator)
+    private var simulatorSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Simulated Gestures")
+                .font(.headline)
+            Text("The simulator has no face tracking. Each button feeds made-up values to the real detector. Gesture Mode still applies.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 140))], spacing: 8) {
+                ForEach(SimulatedGesture.allCases, id: \.self) { gesture in
+                    Button {
+                        Task {
+                            await tracker.play(gesture)
+                        }
+                    } label: {
+                        Text(gesture.title)
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                    }
+                    .buttonStyle(.bordered)
+                    .disabled(tracker.isSimulating)
+                }
+            }
+        }
+    }
+#endif
 
     private var blendShapesSection: some View {
         VStack(alignment: .leading, spacing: 12) {
