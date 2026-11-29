@@ -26,7 +26,7 @@ SwiftUI with an ObservableObject session layer. Views are functions of state. `F
 
 ## Deployment
 
-- Free Apple ID provisioning on Mason's own devices. No paid developer program, no App Store submission, unless Mason decides otherwise later.
+- Signed with Mason's paid Apple Developer account and installed through TestFlight, internal testing. No public App Store release unless Mason decides otherwise later.
 - Deployment target iOS 17.0, iPhone and iPad. PageTurn itself requires iOS 26, but ARKit face tracking exists since iOS 11, so 17.0 covers far more devices.
 - Bundle identifier: `com.masontuft.PageTurnClone`. Change it in Xcode if it collides with anything.
 
