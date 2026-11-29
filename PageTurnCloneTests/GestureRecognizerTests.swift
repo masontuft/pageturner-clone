@@ -12,10 +12,10 @@ final class GestureRecognizerTests: XCTestCase {
         mouthRight: Float = 0
     ) -> BlendShapeReading {
         BlendShapeReading(
-            eyeBlinkLeft: eyeBlinkLeft,
-            eyeBlinkRight: eyeBlinkRight,
             mouthLeft: mouthLeft,
-            mouthRight: mouthRight
+            mouthRight: mouthRight,
+            eyeBlinkLeft: eyeBlinkLeft,
+            eyeBlinkRight: eyeBlinkRight
         )
     }
 
