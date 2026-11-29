@@ -27,5 +27,5 @@ This file is the single source of rules for agents working in this repo. Skills 
 ## This project
 
 - Swift and SwiftUI, full native. No React Native shell. ARKit, PDFKit, and PencilKit are native-only, and the face tracking stream runs at 60 fps.
-- Personal tool, free provisioning, no App Store submission and no StoreKit unless Mason says otherwise.
+- Personal tool. Signed with Mason's paid Apple Developer account and distributed through TestFlight. No public App Store release and no StoreKit unless Mason says otherwise.
 - No em-dashes in anything written for Mason: README, docs, code comments, commit messages. Use commas, periods, or colons instead.
