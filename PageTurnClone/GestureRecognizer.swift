@@ -62,6 +62,41 @@ struct GestureRecognizer {
         var candidateStart: Date?
         var lastFired: Date?
         var armed: Bool = true
+
+        /// Move the baseline toward the current value, but only while the value
+        /// looks at rest. A held gesture never becomes the new normal.
+        mutating func adaptBaseline(value: Float, delta: TimeInterval, configuration: Configuration) {
+            guard value <= baseline + configuration.restBand else { return }
+            guard delta > 0 else { return }
+            let alpha = 1 - exp(-delta / configuration.baselineTimeConstant)
+            baseline += (value - baseline) * Float(alpha)
+        }
+
+        /// Returns true when the channel fires. A candidate must be held for
+        /// holdDuration, then the channel disarms until the gesture is released,
+        /// and the cooldown must have passed since the last fire.
+        mutating func evaluate(condition: Bool, at time: Date, configuration: Configuration) -> Bool {
+            guard condition else {
+                candidateStart = nil
+                armed = true
+                return false
+            }
+            guard armed else { return false }
+            if candidateStart == nil {
+                candidateStart = time
+                return false
+            }
+            guard let start = candidateStart else { return false }
+            guard time.timeIntervalSince(start) >= configuration.holdDuration else { return false }
+            if let lastFiredTime = lastFired,
+               time.timeIntervalSince(lastFiredTime) < configuration.cooldown {
+                return false
+            }
+            lastFired = time
+            armed = false
+            candidateStart = nil
+            return true
+        }
     }
 
     private var winkLeft = Channel()
@@ -84,10 +119,10 @@ struct GestureRecognizer {
             return nil
         }
 
-        adaptBaseline(channel: &winkLeft, value: reading.eyeBlinkLeft, delta: delta)
-        adaptBaseline(channel: &winkRight, value: reading.eyeBlinkRight, delta: delta)
-        adaptBaseline(channel: &mouthLeft, value: reading.mouthLeft, delta: delta)
-        adaptBaseline(channel: &mouthRight, value: reading.mouthRight, delta: delta)
+        winkLeft.adaptBaseline(value: reading.eyeBlinkLeft, delta: delta, configuration: configuration)
+        winkRight.adaptBaseline(value: reading.eyeBlinkRight, delta: delta, configuration: configuration)
+        mouthLeft.adaptBaseline(value: reading.mouthLeft, delta: delta, configuration: configuration)
+        mouthRight.adaptBaseline(value: reading.mouthRight, delta: delta, configuration: configuration)
 
         let winkRightActive = isWink(
             closedEye: reading.eyeBlinkRight,
@@ -112,30 +147,30 @@ struct GestureRecognizer {
 
         switch mode {
         case .mouth:
-            if evaluate(channel: &mouthRight, condition: mouthRightActive, at: time) {
+            if mouthRight.evaluate(condition: mouthRightActive, at: time, configuration: configuration) {
                 return .nextPage
             }
-            if evaluate(channel: &mouthLeft, condition: mouthLeftActive, at: time) {
+            if mouthLeft.evaluate(condition: mouthLeftActive, at: time, configuration: configuration) {
                 return .previousPage
             }
         case .wink:
-            if evaluate(channel: &winkRight, condition: winkRightActive, at: time) {
+            if winkRight.evaluate(condition: winkRightActive, at: time, configuration: configuration) {
                 return .nextPage
             }
-            if evaluate(channel: &winkLeft, condition: winkLeftActive, at: time) {
+            if winkLeft.evaluate(condition: winkLeftActive, at: time, configuration: configuration) {
                 return .previousPage
             }
         case .both:
-            if evaluate(channel: &winkRight, condition: winkRightActive, at: time) {
+            if winkRight.evaluate(condition: winkRightActive, at: time, configuration: configuration) {
                 return .nextPage
             }
-            if evaluate(channel: &winkLeft, condition: winkLeftActive, at: time) {
+            if winkLeft.evaluate(condition: winkLeftActive, at: time, configuration: configuration) {
                 return .previousPage
             }
-            if evaluate(channel: &mouthRight, condition: mouthRightActive, at: time) {
+            if mouthRight.evaluate(condition: mouthRightActive, at: time, configuration: configuration) {
                 return .nextPage
             }
-            if evaluate(channel: &mouthLeft, condition: mouthLeftActive, at: time) {
+            if mouthLeft.evaluate(condition: mouthLeftActive, at: time, configuration: configuration) {
                 return .previousPage
             }
         }
@@ -160,15 +195,6 @@ struct GestureRecognizer {
         mouthRight.baseline = reading.mouthRight
     }
 
-    /// Move the baseline toward the current value, but only while the value
-    /// looks at rest. A held gesture never becomes the new normal.
-    private mutating func adaptBaseline(channel: inout Channel, value: Float, delta: TimeInterval) {
-        guard value <= channel.baseline + configuration.restBand else { return }
-        guard delta > 0 else { return }
-        let alpha = 1 - exp(-delta / configuration.baselineTimeConstant)
-        channel.baseline += (value - channel.baseline) * Float(alpha)
-    }
-
     private func isWink(closedEye: Float, closedBaseline: Float, openEye: Float) -> Bool {
         (closedEye - closedBaseline) >= configuration.winkThresholdAboveBaseline
             && (closedEye - openEye) >= configuration.winkAsymmetryThreshold
@@ -177,31 +203,5 @@ struct GestureRecognizer {
     private func isMouthShift(movedSide: Float, movedBaseline: Float, otherSide: Float) -> Bool {
         (movedSide - movedBaseline) >= configuration.mouthThresholdAboveBaseline
             && (movedSide - otherSide) >= configuration.mouthAsymmetryThreshold
-    }
-
-    /// Returns true when the channel fires. A candidate must be held for
-    /// holdDuration, then the channel disarms until the gesture is released,
-    /// and the cooldown must have passed since the last fire.
-    private mutating func evaluate(channel: inout Channel, condition: Bool, at time: Date) -> Bool {
-        guard condition else {
-            channel.candidateStart = nil
-            channel.armed = true
-            return false
-        }
-        guard channel.armed else { return false }
-        if channel.candidateStart == nil {
-            channel.candidateStart = time
-            return false
-        }
-        guard let start = channel.candidateStart else { return false }
-        guard time.timeIntervalSince(start) >= configuration.holdDuration else { return false }
-        if let lastFired = channel.lastFired,
-           time.timeIntervalSince(lastFired) < configuration.cooldown {
-            return false
-        }
-        channel.lastFired = time
-        channel.armed = false
-        channel.candidateStart = nil
-        return true
     }
 }
