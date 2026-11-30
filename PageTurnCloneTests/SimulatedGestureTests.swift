@@ -6,7 +6,8 @@ import XCTest
 final class SimulatedGestureTests: XCTestCase {
 
     private func detectedGesture(for gesture: SimulatedGesture) -> PageTurnGesture? {
-        let tracker: FaceTracker = FaceTracker()
+        let tracker: FaceTracker = FaceTracker(settings: .isolated())
+        tracker.gestureMode = .both
         let start: Date = Date(timeIntervalSinceReferenceDate: 0)
         for frame in gesture.frames {
             tracker.process(frame.reading, at: start.addingTimeInterval(frame.offset))

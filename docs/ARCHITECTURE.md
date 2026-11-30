@@ -19,8 +19,9 @@ SwiftUI with an ObservableObject session layer. Views are functions of state. `F
 
 ## UI style
 
-- Base style: not picked yet. TODO (Mason): pick conservative, futuristic, or over the top. Do not choose a default.
-- Palette: not picked yet. TODO (Mason): pick health, premium, or enterprise from the ui-design-foundations library. Do not choose a default.
+- Base style: futuristic. Glass on floating controls only, with a solid fallback for reduced transparency. Sheet music is never behind glass.
+- Palette: health, light and dark, following the system appearance. Tokens in `PageTurnClone/DesignTokens.swift`.
+- Type: the system font (SF Pro) with Dynamic Type.
 - `ui-design-mobile` applies to every screen.
 - Headings follow typography-modified-chicago-case.
 
@@ -39,7 +40,7 @@ SwiftUI with an ObservableObject session layer. Views are functions of state. `F
 ## Open questions
 
 - Which device will Mason mainly use: iPhone or iPad?
-- Mouth shift or wink as the default gesture?
 - PDF-only for v1, or EPUBs too?
 - Personal tool only, or App Store eventually?
-- Which palette and base style?
+
+Phase 1 answers: wink is the default gesture. See `docs/ROADMAP.md` for the plan.

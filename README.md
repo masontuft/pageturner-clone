@@ -29,7 +29,7 @@ The first launch asks for camera permission. Say yes, the app cannot track your 
 
 - Tracking Status: Face Detected when your face is in frame, No Face in Frame when it is not.
 - Last Gesture: the most recent page turn event, Next Page or Previous Page, and when it fired.
-- Gesture Mode: Mouth, Wink, or Both. Mouth is the default.
+- Gesture Mode: Mouth, Wink, or Both. Wink is the default.
 - Live Blend Shapes: ten values from 0 to 1, each with a bar and its resting baseline. The rest number is what the detector measures against, so watch it while you sit at your normal reading distance.
 - Controls: Reset Baseline re-learns the resting values from your current face. Pause Tracking stops the camera session.
 
@@ -39,7 +39,12 @@ Try it: push your lips to the right and hold for a beat, and Last Gesture should
 
 - `PageTurnClone/`: the app target. SwiftUI views plus the face tracking code.
   - `PageTurnCloneApp.swift`: app entry point.
-  - `ContentView.swift`: starts and stops the session, shows the debug view or the unsupported-device message.
+  - `ReaderView.swift`: the main screen, the open PDF and its controls.
+  - `ReaderModel.swift`, `ReaderLayout.swift`, `DocumentStore.swift`: page state, page arithmetic, and the saved copy.
+  - `PDFPageView.swift`: PDFKit's view wrapped for SwiftUI.
+  - `ReaderFaceInput.swift`: passes gestures and face loss to the reader.
+  - `SettingsView.swift`, `GestureSettings.swift`: gesture choices, saved between launches.
+  - `FaceTestView.swift`: starts and stops the camera for the debug screen.
   - `DebugView.swift`: the Phase 0 screen.
   - `FaceTracker.swift`: the ARKit session wrapper. The only file that imports ARKit.
   - `BlendShapeReading.swift`: one frame of blend shape values, no ARKit types.
@@ -49,6 +54,7 @@ Try it: push your lips to the right and hold for a beat, and Last Gesture should
 - `PageTurnCloneTests/`: XCTest target. `GestureRecognizerTests.swift` runs scripted number sequences through the recognizer, no camera needed.
 - `docs/ARCHITECTURE.md`: the architecture file, written on day one per the project-architecture-file skill.
 - `docs/PHASE0.md`: what Phase 0 covers and how to verify it.
+- `docs/ROADMAP.md`: what is being built, what comes next, and what was deferred.
 - `skills/`: skill folders copied from the Skills repo. See `AGENTS.md`.
 - `ledger/`: agent work log, per the ai-ledger-handoff skill.
 
@@ -68,6 +74,7 @@ Copied from masontuft/Skills, skill folders only, never the root README, AGENTS.
 - `typography-modified-chicago-case`: UI headings in Modified Chicago Case.
 - `ui-design-foundations`: accessibility floors, semantic tokens, one-accent palette.
 - `ui-design-mobile`: mobile-first layout, safe areas, Dynamic Type, 44 pt targets.
+- `ui-style-futuristic`: the chosen base style.
 - `project-architecture-file`: architecture file on day one, before features.
 - `ai-ledger-handoff`: ledger entries after each segment of work.
 
@@ -76,9 +83,7 @@ Copied from masontuft/Skills, skill folders only, never the root README, AGENTS.
 These need Mason, not guesses. They are also in `docs/ARCHITECTURE.md`.
 
 - Which device will you mainly use: iPhone or iPad?
-- Mouth shift or wink as the default gesture?
 - PDF-only for v1, or do you need EPUBs?
-- Which palette from the foundations library: health, premium, or enterprise?
 - Personal tool only, or App Store eventually?
 
 ## Full build guide

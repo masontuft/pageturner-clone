@@ -8,7 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		A1B2C3D4E5F60030A1B2C3D4 /* PageTurnCloneApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60020A1B2C3D4 /* PageTurnCloneApp.swift */; };
-		A1B2C3D4E5F60031A1B2C3D4 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60021A1B2C3D4 /* ContentView.swift */; };
+		A1B2C3D4E5F60031A1B2C3D4 /* FaceTestView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60021A1B2C3D4 /* FaceTestView.swift */; };
 		A1B2C3D4E5F60032A1B2C3D4 /* FaceTracker.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60022A1B2C3D4 /* FaceTracker.swift */; };
 		A1B2C3D4E5F60033A1B2C3D4 /* BlendShapeReading.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60023A1B2C3D4 /* BlendShapeReading.swift */; };
 		A1B2C3D4E5F60034A1B2C3D4 /* GestureRecognizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60024A1B2C3D4 /* GestureRecognizer.swift */; };
@@ -21,6 +21,20 @@
 		A1B2C3D4E5F60051A1B2C3D4 /* SimulatedGestureTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60041A1B2C3D4 /* SimulatedGestureTests.swift */; };
 		A1B2C3D4E5F60052A1B2C3D4 /* WinkPeaks.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60042A1B2C3D4 /* WinkPeaks.swift */; };
 		A1B2C3D4E5F60053A1B2C3D4 /* DeviceFindingsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60043A1B2C3D4 /* DeviceFindingsTests.swift */; };
+		A1B2C3D4E5F60054A1B2C3D4 /* DesignTokens.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60044A1B2C3D4 /* DesignTokens.swift */; };
+		A1B2C3D4E5F60055A1B2C3D4 /* DesignTokensTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60045A1B2C3D4 /* DesignTokensTests.swift */; };
+		A1B2C3D4E5F60056A1B2C3D4 /* ReaderLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60046A1B2C3D4 /* ReaderLayout.swift */; };
+		A1B2C3D4E5F60057A1B2C3D4 /* DocumentStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60047A1B2C3D4 /* DocumentStore.swift */; };
+		A1B2C3D4E5F60058A1B2C3D4 /* ReaderModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60048A1B2C3D4 /* ReaderModel.swift */; };
+		A1B2C3D4E5F60059A1B2C3D4 /* PDFPageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60049A1B2C3D4 /* PDFPageView.swift */; };
+		A1B2C3D4E5F60070A1B2C3D4 /* ReaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60060A1B2C3D4 /* ReaderView.swift */; };
+		A1B2C3D4E5F60071A1B2C3D4 /* ReaderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60061A1B2C3D4 /* ReaderTests.swift */; };
+		A1B2C3D4E5F60072A1B2C3D4 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60062A1B2C3D4 /* PrivacyInfo.xcprivacy */; };
+		A1B2C3D4E5F60073A1B2C3D4 /* ReaderFaceInput.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60063A1B2C3D4 /* ReaderFaceInput.swift */; };
+		A1B2C3D4E5F60074A1B2C3D4 /* ReaderControlTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60064A1B2C3D4 /* ReaderControlTests.swift */; };
+		A1B2C3D4E5F60075A1B2C3D4 /* GestureSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60065A1B2C3D4 /* GestureSettings.swift */; };
+		A1B2C3D4E5F60076A1B2C3D4 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60066A1B2C3D4 /* SettingsView.swift */; };
+		A1B2C3D4E5F60077A1B2C3D4 /* SettingsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60067A1B2C3D4 /* SettingsTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -37,7 +51,7 @@
 		A1B2C3D4E5F60008A1B2C3D4 /* PageTurnClone.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PageTurnClone.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A1B2C3D4E5F60009A1B2C3D4 /* PageTurnCloneTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PageTurnCloneTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		A1B2C3D4E5F60020A1B2C3D4 /* PageTurnCloneApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PageTurnCloneApp.swift; sourceTree = "<group>"; };
-		A1B2C3D4E5F60021A1B2C3D4 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F60021A1B2C3D4 /* FaceTestView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FaceTestView.swift; sourceTree = "<group>"; };
 		A1B2C3D4E5F60022A1B2C3D4 /* FaceTracker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FaceTracker.swift; sourceTree = "<group>"; };
 		A1B2C3D4E5F60023A1B2C3D4 /* BlendShapeReading.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlendShapeReading.swift; sourceTree = "<group>"; };
 		A1B2C3D4E5F60024A1B2C3D4 /* GestureRecognizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GestureRecognizer.swift; sourceTree = "<group>"; };
@@ -51,6 +65,20 @@
 		A1B2C3D4E5F60041A1B2C3D4 /* SimulatedGestureTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SimulatedGestureTests.swift; sourceTree = "<group>"; };
 		A1B2C3D4E5F60042A1B2C3D4 /* WinkPeaks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WinkPeaks.swift; sourceTree = "<group>"; };
 		A1B2C3D4E5F60043A1B2C3D4 /* DeviceFindingsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceFindingsTests.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F60044A1B2C3D4 /* DesignTokens.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignTokens.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F60045A1B2C3D4 /* DesignTokensTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignTokensTests.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F60046A1B2C3D4 /* ReaderLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReaderLayout.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F60047A1B2C3D4 /* DocumentStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocumentStore.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F60048A1B2C3D4 /* ReaderModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReaderModel.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F60049A1B2C3D4 /* PDFPageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PDFPageView.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F60060A1B2C3D4 /* ReaderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReaderView.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F60061A1B2C3D4 /* ReaderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReaderTests.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F60062A1B2C3D4 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		A1B2C3D4E5F60063A1B2C3D4 /* ReaderFaceInput.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReaderFaceInput.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F60064A1B2C3D4 /* ReaderControlTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReaderControlTests.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F60065A1B2C3D4 /* GestureSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GestureSettings.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F60066A1B2C3D4 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F60067A1B2C3D4 /* SettingsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -95,14 +123,24 @@
 			isa = PBXGroup;
 			children = (
 				A1B2C3D4E5F60020A1B2C3D4 /* PageTurnCloneApp.swift */,
-				A1B2C3D4E5F60021A1B2C3D4 /* ContentView.swift */,
+				A1B2C3D4E5F60021A1B2C3D4 /* FaceTestView.swift */,
 				A1B2C3D4E5F60025A1B2C3D4 /* DebugView.swift */,
 				A1B2C3D4E5F60022A1B2C3D4 /* FaceTracker.swift */,
 				A1B2C3D4E5F60023A1B2C3D4 /* BlendShapeReading.swift */,
 				A1B2C3D4E5F60024A1B2C3D4 /* GestureRecognizer.swift */,
 				A1B2C3D4E5F60040A1B2C3D4 /* SimulatedGesture.swift */,
 				A1B2C3D4E5F60042A1B2C3D4 /* WinkPeaks.swift */,
+				A1B2C3D4E5F60044A1B2C3D4 /* DesignTokens.swift */,
+				A1B2C3D4E5F60060A1B2C3D4 /* ReaderView.swift */,
+				A1B2C3D4E5F60066A1B2C3D4 /* SettingsView.swift */,
+				A1B2C3D4E5F60049A1B2C3D4 /* PDFPageView.swift */,
+				A1B2C3D4E5F60048A1B2C3D4 /* ReaderModel.swift */,
+				A1B2C3D4E5F60063A1B2C3D4 /* ReaderFaceInput.swift */,
+				A1B2C3D4E5F60065A1B2C3D4 /* GestureSettings.swift */,
+				A1B2C3D4E5F60047A1B2C3D4 /* DocumentStore.swift */,
+				A1B2C3D4E5F60046A1B2C3D4 /* ReaderLayout.swift */,
 				A1B2C3D4E5F60026A1B2C3D4 /* Assets.xcassets */,
+				A1B2C3D4E5F60062A1B2C3D4 /* PrivacyInfo.xcprivacy */,
 				A1B2C3D4E5F60027A1B2C3D4 /* Info.plist */,
 			);
 			path = PageTurnClone;
@@ -114,6 +152,10 @@
 				A1B2C3D4E5F60028A1B2C3D4 /* GestureRecognizerTests.swift */,
 				A1B2C3D4E5F60041A1B2C3D4 /* SimulatedGestureTests.swift */,
 				A1B2C3D4E5F60043A1B2C3D4 /* DeviceFindingsTests.swift */,
+				A1B2C3D4E5F60045A1B2C3D4 /* DesignTokensTests.swift */,
+				A1B2C3D4E5F60061A1B2C3D4 /* ReaderTests.swift */,
+				A1B2C3D4E5F60064A1B2C3D4 /* ReaderControlTests.swift */,
+				A1B2C3D4E5F60067A1B2C3D4 /* SettingsTests.swift */,
 			);
 			path = PageTurnCloneTests;
 			sourceTree = "<group>";
@@ -200,6 +242,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				A1B2C3D4E5F60036A1B2C3D4 /* Assets.xcassets in Resources */,
+				A1B2C3D4E5F60072A1B2C3D4 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -220,11 +263,20 @@
 				A1B2C3D4E5F60035A1B2C3D4 /* DebugView.swift in Sources */,
 				A1B2C3D4E5F60033A1B2C3D4 /* BlendShapeReading.swift in Sources */,
 				A1B2C3D4E5F60030A1B2C3D4 /* PageTurnCloneApp.swift in Sources */,
-				A1B2C3D4E5F60031A1B2C3D4 /* ContentView.swift in Sources */,
+				A1B2C3D4E5F60031A1B2C3D4 /* FaceTestView.swift in Sources */,
 				A1B2C3D4E5F60032A1B2C3D4 /* FaceTracker.swift in Sources */,
 				A1B2C3D4E5F60034A1B2C3D4 /* GestureRecognizer.swift in Sources */,
 				A1B2C3D4E5F60050A1B2C3D4 /* SimulatedGesture.swift in Sources */,
 				A1B2C3D4E5F60052A1B2C3D4 /* WinkPeaks.swift in Sources */,
+				A1B2C3D4E5F60054A1B2C3D4 /* DesignTokens.swift in Sources */,
+				A1B2C3D4E5F60070A1B2C3D4 /* ReaderView.swift in Sources */,
+				A1B2C3D4E5F60076A1B2C3D4 /* SettingsView.swift in Sources */,
+				A1B2C3D4E5F60059A1B2C3D4 /* PDFPageView.swift in Sources */,
+				A1B2C3D4E5F60058A1B2C3D4 /* ReaderModel.swift in Sources */,
+				A1B2C3D4E5F60073A1B2C3D4 /* ReaderFaceInput.swift in Sources */,
+				A1B2C3D4E5F60075A1B2C3D4 /* GestureSettings.swift in Sources */,
+				A1B2C3D4E5F60057A1B2C3D4 /* DocumentStore.swift in Sources */,
+				A1B2C3D4E5F60056A1B2C3D4 /* ReaderLayout.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -235,6 +287,10 @@
 				A1B2C3D4E5F60038A1B2C3D4 /* GestureRecognizerTests.swift in Sources */,
 				A1B2C3D4E5F60051A1B2C3D4 /* SimulatedGestureTests.swift in Sources */,
 				A1B2C3D4E5F60053A1B2C3D4 /* DeviceFindingsTests.swift in Sources */,
+				A1B2C3D4E5F60055A1B2C3D4 /* DesignTokensTests.swift in Sources */,
+				A1B2C3D4E5F60071A1B2C3D4 /* ReaderTests.swift in Sources */,
+				A1B2C3D4E5F60074A1B2C3D4 /* ReaderControlTests.swift in Sources */,
+				A1B2C3D4E5F60077A1B2C3D4 /* SettingsTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -8,13 +8,14 @@ This file is the single source of rules for agents working in this repo. Skills 
 - `typography-modified-chicago-case`: every UI heading, title, and call to action in Modified Chicago Case.
 - `ui-design-foundations`: accessibility floors are the letter of the law. Contrast 4.5:1 for body text, 44 pt minimum targets on iOS, semantic tokens, never raw values.
 - `ui-design-mobile`: mobile-first, safe areas, Dynamic Type, support both orientations.
+- `ui-style-futuristic`: the base UI style. Glass on floating controls only, never on content.
 - `project-architecture-file`: architecture file on day one, before features. It lives in `docs/ARCHITECTURE.md`.
 - `ai-ledger-handoff`: after each segment of work, append an entry to your own file in `ledger/`, named `<agent>_YYYY-MM-DD.md`, with Changed, Why, Decisions, and Open / next. Read the last 3 days of ledger entries before starting work.
 
 ## Style choices
 
-- Base UI style: not picked yet. TODO (Mason): pick conservative, futuristic, or over the top. Do not choose a default.
-- Palette: not picked yet. TODO (Mason): pick health, premium, or enterprise from the foundations library. Do not choose a default.
+- Base UI style: futuristic, picked by Mason on 2026-11-29. Glass goes on floating controls only. Sheet music sits on a solid page.
+- Palette: health, picked by Mason on 2026-11-29. Colors live in `PageTurnClone/DesignTokens.swift`.
 - `ui-design-mobile` applies to every screen.
 
 ## Workflow

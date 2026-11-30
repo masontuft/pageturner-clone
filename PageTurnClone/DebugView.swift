@@ -12,26 +12,24 @@ struct DebugView: View {
     @State private var isPaused = false
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 24) {
-                    statusSection
+        ScrollView {
+            VStack(alignment: .leading, spacing: 24) {
+                statusSection
 #if targetEnvironment(simulator)
-                    // Above Last Gesture, so the buttons do not move when
-                    // its text changes height.
-                    simulatorSection
+                // Above Last Gesture, so the buttons do not move when
+                // its text changes height.
+                simulatorSection
 #endif
-                    gestureSection
-                    modeSection
-                    winkPeaksSection
-                    blendShapesSection
-                    controlsSection
-                    privacyNote
-                }
-                .padding()
+                gestureSection
+                modeSection
+                winkPeaksSection
+                blendShapesSection
+                controlsSection
+                privacyNote
             }
-            .navigationTitle("Face Tracking Test")
+            .padding()
         }
+        .navigationTitle("Face Tracking Test")
     }
 
     private var statusSection: some View {
@@ -64,7 +62,7 @@ struct DebugView: View {
                 Text("None yet. Try a wink or a mouth shift.")
                     .foregroundStyle(.secondary)
             }
-            Text("Phase 0 only detects gestures. There is no PDF viewer yet, so nothing turns.")
+            Text("This screen only tests detection. Gestures here do not turn pages.")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
         }
