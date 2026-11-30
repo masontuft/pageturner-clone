@@ -19,6 +19,8 @@
 		A1B2C3D4E5F60039A1B2C3D4 /* XCTest.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6002AA1B2C3D4 /* XCTest.framework */; };
 		A1B2C3D4E5F60050A1B2C3D4 /* SimulatedGesture.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60040A1B2C3D4 /* SimulatedGesture.swift */; };
 		A1B2C3D4E5F60051A1B2C3D4 /* SimulatedGestureTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60041A1B2C3D4 /* SimulatedGestureTests.swift */; };
+		A1B2C3D4E5F60052A1B2C3D4 /* WinkPeaks.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60042A1B2C3D4 /* WinkPeaks.swift */; };
+		A1B2C3D4E5F60053A1B2C3D4 /* DeviceFindingsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60043A1B2C3D4 /* DeviceFindingsTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -47,6 +49,8 @@
 		A1B2C3D4E5F6002AA1B2C3D4 /* XCTest.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = XCTest.framework; path = Developer/Library/Frameworks/XCTest.framework; sourceTree = DEVELOPER_DIR; };
 		A1B2C3D4E5F60040A1B2C3D4 /* SimulatedGesture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SimulatedGesture.swift; sourceTree = "<group>"; };
 		A1B2C3D4E5F60041A1B2C3D4 /* SimulatedGestureTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SimulatedGestureTests.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F60042A1B2C3D4 /* WinkPeaks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WinkPeaks.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F60043A1B2C3D4 /* DeviceFindingsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceFindingsTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -97,6 +101,7 @@
 				A1B2C3D4E5F60023A1B2C3D4 /* BlendShapeReading.swift */,
 				A1B2C3D4E5F60024A1B2C3D4 /* GestureRecognizer.swift */,
 				A1B2C3D4E5F60040A1B2C3D4 /* SimulatedGesture.swift */,
+				A1B2C3D4E5F60042A1B2C3D4 /* WinkPeaks.swift */,
 				A1B2C3D4E5F60026A1B2C3D4 /* Assets.xcassets */,
 				A1B2C3D4E5F60027A1B2C3D4 /* Info.plist */,
 			);
@@ -108,6 +113,7 @@
 			children = (
 				A1B2C3D4E5F60028A1B2C3D4 /* GestureRecognizerTests.swift */,
 				A1B2C3D4E5F60041A1B2C3D4 /* SimulatedGestureTests.swift */,
+				A1B2C3D4E5F60043A1B2C3D4 /* DeviceFindingsTests.swift */,
 			);
 			path = PageTurnCloneTests;
 			sourceTree = "<group>";
@@ -218,6 +224,7 @@
 				A1B2C3D4E5F60032A1B2C3D4 /* FaceTracker.swift in Sources */,
 				A1B2C3D4E5F60034A1B2C3D4 /* GestureRecognizer.swift in Sources */,
 				A1B2C3D4E5F60050A1B2C3D4 /* SimulatedGesture.swift in Sources */,
+				A1B2C3D4E5F60052A1B2C3D4 /* WinkPeaks.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -227,6 +234,7 @@
 			files = (
 				A1B2C3D4E5F60038A1B2C3D4 /* GestureRecognizerTests.swift in Sources */,
 				A1B2C3D4E5F60051A1B2C3D4 /* SimulatedGestureTests.swift in Sources */,
+				A1B2C3D4E5F60053A1B2C3D4 /* DeviceFindingsTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

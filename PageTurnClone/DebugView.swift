@@ -23,6 +23,7 @@ struct DebugView: View {
 #endif
                     gestureSection
                     modeSection
+                    winkPeaksSection
                     blendShapesSection
                     controlsSection
                     privacyNote
@@ -108,6 +109,29 @@ struct DebugView: View {
         }
     }
 #endif
+
+    private var winkPeaksSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Wink Peaks")
+                .font(.headline)
+            Text("The highest values since the last reset. Reset, wink one eye, then read them. A gap is how much more one eye closed than the other.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+            ForEach(tracker.winkPeaks.displayedValues, id: \.name) { item in
+                HStack {
+                    Text(item.name)
+                    Spacer()
+                    Text(String(format: "%.2f", item.value))
+                        .monospacedDigit()
+                }
+                .accessibilityElement(children: .combine)
+            }
+            Button("Reset Peaks") {
+                tracker.resetWinkPeaks()
+            }
+            .frame(minHeight: 44)
+        }
+    }
 
     private var blendShapesSection: some View {
         VStack(alignment: .leading, spacing: 12) {

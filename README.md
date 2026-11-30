@@ -44,6 +44,7 @@ Try it: push your lips to the right and hold for a beat, and Last Gesture should
   - `FaceTracker.swift`: the ARKit session wrapper. The only file that imports ARKit.
   - `BlendShapeReading.swift`: one frame of blend shape values, no ARKit types.
   - `SimulatedGesture.swift`: made-up frames behind the simulator buttons.
+  - `WinkPeaks.swift`: highest wink values since the last reset, for tuning.
   - `GestureRecognizer.swift`: pure gesture logic, no ARKit dependency, fully unit tested.
 - `PageTurnCloneTests/`: XCTest target. `GestureRecognizerTests.swift` runs scripted number sequences through the recognizer, no camera needed.
 - `docs/ARCHITECTURE.md`: the architecture file, written on day one per the project-architecture-file skill.
