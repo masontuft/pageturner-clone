@@ -49,6 +49,7 @@ Try it: push your lips to the right and hold for a beat, and Last Gesture should
 - `PageTurnCloneTests/`: XCTest target. `GestureRecognizerTests.swift` runs scripted number sequences through the recognizer, no camera needed.
 - `docs/ARCHITECTURE.md`: the architecture file, written on day one per the project-architecture-file skill.
 - `docs/PHASE0.md`: what Phase 0 covers and how to verify it.
+- `docs/ROADMAP.md`: what is being built, what comes next, and what was deferred.
 - `skills/`: skill folders copied from the Skills repo. See `AGENTS.md`.
 - `ledger/`: agent work log, per the ai-ledger-handoff skill.
 
@@ -68,6 +69,7 @@ Copied from masontuft/Skills, skill folders only, never the root README, AGENTS.
 - `typography-modified-chicago-case`: UI headings in Modified Chicago Case.
 - `ui-design-foundations`: accessibility floors, semantic tokens, one-accent palette.
 - `ui-design-mobile`: mobile-first layout, safe areas, Dynamic Type, 44 pt targets.
+- `ui-style-futuristic`: the chosen base style.
 - `project-architecture-file`: architecture file on day one, before features.
 - `ai-ledger-handoff`: ledger entries after each segment of work.
 
@@ -76,9 +78,7 @@ Copied from masontuft/Skills, skill folders only, never the root README, AGENTS.
 These need Mason, not guesses. They are also in `docs/ARCHITECTURE.md`.
 
 - Which device will you mainly use: iPhone or iPad?
-- Mouth shift or wink as the default gesture?
 - PDF-only for v1, or do you need EPUBs?
-- Which palette from the foundations library: health, premium, or enterprise?
 - Personal tool only, or App Store eventually?
 
 ## Full build guide
