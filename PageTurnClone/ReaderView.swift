@@ -180,8 +180,36 @@ struct ReaderView: View {
         .accessibilityLabel(label)
     }
 
+    /// A slim bar, so the controls cover as little music as possible. It falls
+    /// back to two rows when one will not fit, on a narrow screen or with
+    /// large Dynamic Type.
     private func controls(pagesPerScreen: Int) -> some View {
         VStack(spacing: Spacing.small) {
+#if targetEnvironment(simulator)
+            simulatorButtons
+                .padding(.horizontal, Spacing.medium)
+                .modifier(GlassPanel())
+#endif
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: Spacing.large) {
+                    documentSummary(pagesPerScreen: pagesPerScreen)
+                    documentButtons
+                }
+                VStack(spacing: Spacing.small) {
+                    documentSummary(pagesPerScreen: pagesPerScreen)
+                    documentButtons
+                }
+            }
+            .padding(.horizontal, Spacing.medium)
+            .padding(.vertical, Spacing.small)
+            .modifier(GlassPanel())
+        }
+        .foregroundStyle(Palette.text.color)
+        .padding(Spacing.small)
+    }
+
+    private func documentSummary(pagesPerScreen: Int) -> some View {
+        HStack(spacing: Spacing.medium) {
             Text(model.documentName)
                 .font(.headline)
                 .lineLimit(1)
@@ -192,20 +220,18 @@ struct ReaderView: View {
             ))
             .font(.subheadline)
             .monospacedDigit()
-            HStack(spacing: Spacing.medium) {
-                Button("Choose a PDF") { isChoosingFile = true }
-                    .buttonStyle(FilledButtonStyle())
-                Button("Settings") { isShowingSettings = true }
-                    .buttonStyle(FilledButtonStyle())
-            }
-#if targetEnvironment(simulator)
-            simulatorButtons
-#endif
+            .fixedSize()
         }
-        .foregroundStyle(Palette.text.color)
-        .padding(Spacing.medium)
-        .modifier(GlassPanel())
-        .padding(Spacing.medium)
+    }
+
+    private var documentButtons: some View {
+        HStack(spacing: Spacing.small) {
+            Button("Choose a PDF") { isChoosingFile = true }
+                .buttonStyle(FilledButtonStyle())
+            Button("Settings") { isShowingSettings = true }
+                .buttonStyle(FilledButtonStyle())
+        }
+        .fixedSize()
     }
 
     private var emptyState: some View {
