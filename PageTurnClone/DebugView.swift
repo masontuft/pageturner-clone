@@ -64,7 +64,7 @@ struct DebugView: View {
                 Text("None yet. Try a wink or a mouth shift.")
                     .foregroundStyle(.secondary)
             }
-            Text("Phase 0 only detects gestures. There is no PDF viewer yet, so nothing turns.")
+            Text("This screen only tests detection. Gestures here do not turn pages.")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
         }

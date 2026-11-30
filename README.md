@@ -39,7 +39,10 @@ Try it: push your lips to the right and hold for a beat, and Last Gesture should
 
 - `PageTurnClone/`: the app target. SwiftUI views plus the face tracking code.
   - `PageTurnCloneApp.swift`: app entry point.
-  - `ContentView.swift`: starts and stops the session, shows the debug view or the unsupported-device message.
+  - `ReaderView.swift`: the main screen, the open PDF and its controls.
+  - `ReaderModel.swift`, `ReaderLayout.swift`, `DocumentStore.swift`: page state, page arithmetic, and the saved copy.
+  - `PDFPageView.swift`: PDFKit's view wrapped for SwiftUI.
+  - `FaceTestView.swift`: starts and stops the camera for the debug screen.
   - `DebugView.swift`: the Phase 0 screen.
   - `FaceTracker.swift`: the ARKit session wrapper. The only file that imports ARKit.
   - `BlendShapeReading.swift`: one frame of blend shape values, no ARKit types.
