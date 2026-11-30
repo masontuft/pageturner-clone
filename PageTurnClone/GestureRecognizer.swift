@@ -60,7 +60,6 @@ struct GestureRecognizer {
     private struct Channel {
         var baseline: Float = 0
         var candidateStart: Date?
-        var lastFired: Date?
         var armed: Bool = true
 
         /// Move the baseline toward the current value, but only while the value
@@ -74,8 +73,13 @@ struct GestureRecognizer {
 
         /// Returns true when the channel fires. A candidate must be held for
         /// holdDuration, then the channel disarms until the gesture is released,
-        /// and the cooldown must have passed since the last fire.
-        mutating func evaluate(condition: Bool, at time: Date, configuration: Configuration) -> Bool {
+        /// and the cooldown must have passed since any channel last fired.
+        mutating func evaluate(
+            condition: Bool,
+            at time: Date,
+            lastFired: inout Date?,
+            configuration: Configuration
+        ) -> Bool {
             guard condition else {
                 candidateStart = nil
                 armed = true
@@ -104,6 +108,8 @@ struct GestureRecognizer {
     private var mouthLeft = Channel()
     private var mouthRight = Channel()
     private var lastUpdate: Date?
+    /// Shared by every channel, so one face movement cannot turn two pages.
+    private var lastFired: Date?
     private var baselinesSeeded = false
 
     /// Feed one frame of numbers. Returns a gesture when one completes,
@@ -147,30 +153,30 @@ struct GestureRecognizer {
 
         switch mode {
         case .mouth:
-            if mouthRight.evaluate(condition: mouthRightActive, at: time, configuration: configuration) {
+            if mouthRight.evaluate(condition: mouthRightActive, at: time, lastFired: &lastFired, configuration: configuration) {
                 return .nextPage
             }
-            if mouthLeft.evaluate(condition: mouthLeftActive, at: time, configuration: configuration) {
+            if mouthLeft.evaluate(condition: mouthLeftActive, at: time, lastFired: &lastFired, configuration: configuration) {
                 return .previousPage
             }
         case .wink:
-            if winkRight.evaluate(condition: winkRightActive, at: time, configuration: configuration) {
+            if winkRight.evaluate(condition: winkRightActive, at: time, lastFired: &lastFired, configuration: configuration) {
                 return .nextPage
             }
-            if winkLeft.evaluate(condition: winkLeftActive, at: time, configuration: configuration) {
+            if winkLeft.evaluate(condition: winkLeftActive, at: time, lastFired: &lastFired, configuration: configuration) {
                 return .previousPage
             }
         case .both:
-            if winkRight.evaluate(condition: winkRightActive, at: time, configuration: configuration) {
+            if winkRight.evaluate(condition: winkRightActive, at: time, lastFired: &lastFired, configuration: configuration) {
                 return .nextPage
             }
-            if winkLeft.evaluate(condition: winkLeftActive, at: time, configuration: configuration) {
+            if winkLeft.evaluate(condition: winkLeftActive, at: time, lastFired: &lastFired, configuration: configuration) {
                 return .previousPage
             }
-            if mouthRight.evaluate(condition: mouthRightActive, at: time, configuration: configuration) {
+            if mouthRight.evaluate(condition: mouthRightActive, at: time, lastFired: &lastFired, configuration: configuration) {
                 return .nextPage
             }
-            if mouthLeft.evaluate(condition: mouthLeftActive, at: time, configuration: configuration) {
+            if mouthLeft.evaluate(condition: mouthLeftActive, at: time, lastFired: &lastFired, configuration: configuration) {
                 return .previousPage
             }
         }
@@ -185,6 +191,7 @@ struct GestureRecognizer {
         mouthLeft = Channel()
         mouthRight = Channel()
         lastUpdate = nil
+        lastFired = nil
         baselinesSeeded = false
     }
 

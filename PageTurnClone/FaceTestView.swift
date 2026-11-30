@@ -1,12 +1,11 @@
 import SwiftUI
 
-/// The face test screen from Phase 0. Starts the face tracking session when
-/// it appears, stops it when it disappears or the app backgrounds, and shows
-/// either the debug view or the unsupported-device message. The simulator
-/// always gets the debug view, which has buttons that stand in for the camera.
+/// The face test screen from Phase 0. The reader owns the camera and starts
+/// it for this screen, so both share one session. Shows either the debug view
+/// or the unsupported-device message. The simulator always gets the debug
+/// view, which has buttons that stand in for the camera.
 struct FaceTestView: View {
-    @StateObject private var tracker = FaceTracker()
-    @Environment(\.scenePhase) private var scenePhase
+    let tracker: FaceTracker
 
     var body: some View {
         Group {
@@ -19,22 +18,6 @@ struct FaceTestView: View {
                 UnsupportedDeviceView()
             }
 #endif
-        }
-        .onAppear {
-            tracker.start()
-        }
-        .onDisappear {
-            tracker.stop()
-        }
-        .onChange(of: scenePhase) { _, newPhase in
-            switch newPhase {
-            case .active:
-                tracker.start()
-            case .background:
-                tracker.stop()
-            default:
-                break
-            }
         }
     }
 }

@@ -1,4 +1,5 @@
 import ARKit
+import Combine
 import Foundation
 
 /// Runs the ARKit face tracking session and publishes blend shape readings.
@@ -18,9 +19,12 @@ final class FaceTracker: NSObject, ObservableObject, ARSessionDelegate {
     @Published private(set) var isSimulating = false
     @Published private(set) var winkPeaks = WinkPeaks()
 
-    @Published var gestureMode: GestureMode = .both {
+    @Published var gestureMode: GestureMode = .wink {
         didSet { recognizer.mode = gestureMode }
     }
+
+    /// One value per detected gesture, for whoever turns the pages.
+    let gestures = PassthroughSubject<PageTurnGesture, Never>()
 
     private let session = ARSession()
     private var recognizer = GestureRecognizer()
@@ -28,6 +32,7 @@ final class FaceTracker: NSObject, ObservableObject, ARSessionDelegate {
 
     override init() {
         super.init()
+        recognizer.mode = gestureMode
         session.delegate = self
     }
 
@@ -68,6 +73,7 @@ final class FaceTracker: NSObject, ObservableObject, ARSessionDelegate {
         if let detectedGesture = event {
             lastGesture = detectedGesture
             lastGestureAt = Date()
+            gestures.send(detectedGesture)
         }
     }
 

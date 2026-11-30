@@ -3,10 +3,12 @@ import UniformTypeIdentifiers
 
 /// The main screen: the open PDF, or an invitation to choose one.
 ///
-/// Tapping the left edge turns back, the right edge turns forward, and the
-/// middle shows or hides the controls.
+/// A wink or mouth shift turns the page. Tapping the left edge turns back,
+/// the right edge turns forward, and the middle shows or hides the controls.
 struct ReaderView: View {
     @StateObject private var model = ReaderModel()
+    @StateObject private var faceInput = ReaderFaceInput()
+    @Environment(\.scenePhase) private var scenePhase
     @State private var isChoosingFile = false
     @State private var isShowingFaceTest = false
     @State private var isShowingControls = true
@@ -27,8 +29,12 @@ struct ReaderView: View {
             }
         }
         .sheet(isPresented: $isShowingFaceTest) {
-            FaceTestView()
+            FaceTestView(tracker: faceInput.tracker)
         }
+        .onAppear { updateCamera() }
+        .onChange(of: scenePhase) { updateCamera() }
+        .onChange(of: model.document != nil) { updateCamera() }
+        .onChange(of: isShowingFaceTest) { updateCamera() }
         .alert(
             "Could Not Open the File",
             isPresented: Binding(
@@ -54,9 +60,13 @@ struct ReaderView: View {
                 ZStack(alignment: .bottom) {
                     PDFPageView(document: document, pageIndex: model.pageIndex, pagesPerScreen: pagesPerScreen)
                     tapZones(width: geometry.size.width, pagesPerScreen: pagesPerScreen)
+                    cues
                     if isShowingControls {
                         controls(pagesPerScreen: pagesPerScreen)
                     }
+                }
+                .onReceive(faceInput.tracker.gestures) { gesture in
+                    turn(gesture, pagesPerScreen: pagesPerScreen)
                 }
             }
             // The screen must not dim or lock in the middle of a piece.
@@ -64,6 +74,83 @@ struct ReaderView: View {
             .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
         }
     }
+
+    private func updateCamera() {
+        faceInput.setCameraRunning(ReaderFaceInput.shouldRunCamera(
+            hasDocument: model.document != nil,
+            isTestingFace: isShowingFaceTest,
+            isInBackground: scenePhase == .background
+        ))
+    }
+
+    /// Turn for a face gesture, unless something is covering the music.
+    private func turn(_ gesture: PageTurnGesture, pagesPerScreen: Int) {
+        guard !isShowingFaceTest, !isChoosingFile else { return }
+        let pageBefore: Int = model.pageIndex
+        switch gesture {
+        case .nextPage:
+            model.turnForward(pagesPerScreen: pagesPerScreen)
+        case .previousPage:
+            model.turnBack(pagesPerScreen: pagesPerScreen)
+        }
+        if model.pageIndex != pageBefore {
+            faceInput.showCue(for: gesture)
+        }
+    }
+
+    /// The only things drawn over the music while playing.
+    private var cues: some View {
+        VStack(spacing: Spacing.small) {
+            if faceInput.isFaceLost && isFaceTrackingAvailable {
+                cue("Face Not Detected", symbol: "eye.slash")
+            }
+            if let gesture = faceInput.turnCue {
+                cue(
+                    gesture == .nextPage ? "Next Page" : "Previous Page",
+                    symbol: gesture == .nextPage ? "arrow.right" : "arrow.left"
+                )
+                .transition(.opacity)
+            }
+            Spacer()
+        }
+        .padding(Spacing.medium)
+        .animation(.easeOut(duration: 0.15), value: faceInput.turnCue)
+        .allowsHitTesting(false)
+    }
+
+    private func cue(_ text: String, symbol: String) -> some View {
+        Label(text, systemImage: symbol)
+            .font(.headline)
+            .foregroundStyle(Palette.text.color)
+            .padding(.horizontal, Spacing.medium)
+            .padding(.vertical, Spacing.small)
+            .modifier(GlassPanel())
+    }
+
+    private var isFaceTrackingAvailable: Bool {
+#if targetEnvironment(simulator)
+        return true
+#else
+        return faceInput.tracker.isSupported
+#endif
+    }
+
+#if targetEnvironment(simulator)
+    /// Stand-ins for the camera, so page turns can be tried in the simulator.
+    private var simulatorButtons: some View {
+        HStack(spacing: Spacing.medium) {
+            ForEach([SimulatedGesture.winkLeft, .blink, .winkRight], id: \.self) { gesture in
+                Button(gesture.title) {
+                    Task {
+                        await faceInput.tracker.play(gesture)
+                    }
+                }
+                .frame(minWidth: 44, minHeight: 44)
+            }
+        }
+        .tint(Palette.text.color)
+    }
+#endif
 
     private func tapZones(width: CGFloat, pagesPerScreen: Int) -> some View {
         HStack(spacing: 0) {
@@ -108,6 +195,9 @@ struct ReaderView: View {
                 Button("Face Test") { isShowingFaceTest = true }
                     .buttonStyle(FilledButtonStyle())
             }
+#if targetEnvironment(simulator)
+            simulatorButtons
+#endif
         }
         .foregroundStyle(Palette.text.color)
         .padding(Spacing.medium)

@@ -30,6 +30,7 @@ What is being built, what comes after, and what was set aside on purpose.
 
 ## Open Items
 
+- If camera access is denied, the reader only says the face is not detected. Say that access is off.
 - Confirm on the iPad: mouth direction, face-lost state, and which page each wink gives.
 - `testBlinkDoesNotTurnPage` holds for less than the hold time, so it does not exercise the one-eye rule.
 - `.gitignore` is missing and `.DS_Store` is committed.

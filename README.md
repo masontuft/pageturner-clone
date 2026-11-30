@@ -29,7 +29,7 @@ The first launch asks for camera permission. Say yes, the app cannot track your 
 
 - Tracking Status: Face Detected when your face is in frame, No Face in Frame when it is not.
 - Last Gesture: the most recent page turn event, Next Page or Previous Page, and when it fired.
-- Gesture Mode: Mouth, Wink, or Both. Mouth is the default.
+- Gesture Mode: Mouth, Wink, or Both. Wink is the default.
 - Live Blend Shapes: ten values from 0 to 1, each with a bar and its resting baseline. The rest number is what the detector measures against, so watch it while you sit at your normal reading distance.
 - Controls: Reset Baseline re-learns the resting values from your current face. Pause Tracking stops the camera session.
 
@@ -42,6 +42,7 @@ Try it: push your lips to the right and hold for a beat, and Last Gesture should
   - `ReaderView.swift`: the main screen, the open PDF and its controls.
   - `ReaderModel.swift`, `ReaderLayout.swift`, `DocumentStore.swift`: page state, page arithmetic, and the saved copy.
   - `PDFPageView.swift`: PDFKit's view wrapped for SwiftUI.
+  - `ReaderFaceInput.swift`: passes gestures and face loss to the reader.
   - `FaceTestView.swift`: starts and stops the camera for the debug screen.
   - `DebugView.swift`: the Phase 0 screen.
   - `FaceTracker.swift`: the ARKit session wrapper. The only file that imports ARKit.

@@ -30,6 +30,8 @@
 		A1B2C3D4E5F60070A1B2C3D4 /* ReaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60060A1B2C3D4 /* ReaderView.swift */; };
 		A1B2C3D4E5F60071A1B2C3D4 /* ReaderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60061A1B2C3D4 /* ReaderTests.swift */; };
 		A1B2C3D4E5F60072A1B2C3D4 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60062A1B2C3D4 /* PrivacyInfo.xcprivacy */; };
+		A1B2C3D4E5F60073A1B2C3D4 /* ReaderFaceInput.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60063A1B2C3D4 /* ReaderFaceInput.swift */; };
+		A1B2C3D4E5F60074A1B2C3D4 /* ReaderControlTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60064A1B2C3D4 /* ReaderControlTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -69,6 +71,8 @@
 		A1B2C3D4E5F60060A1B2C3D4 /* ReaderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReaderView.swift; sourceTree = "<group>"; };
 		A1B2C3D4E5F60061A1B2C3D4 /* ReaderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReaderTests.swift; sourceTree = "<group>"; };
 		A1B2C3D4E5F60062A1B2C3D4 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		A1B2C3D4E5F60063A1B2C3D4 /* ReaderFaceInput.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReaderFaceInput.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F60064A1B2C3D4 /* ReaderControlTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReaderControlTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -124,6 +128,7 @@
 				A1B2C3D4E5F60060A1B2C3D4 /* ReaderView.swift */,
 				A1B2C3D4E5F60049A1B2C3D4 /* PDFPageView.swift */,
 				A1B2C3D4E5F60048A1B2C3D4 /* ReaderModel.swift */,
+				A1B2C3D4E5F60063A1B2C3D4 /* ReaderFaceInput.swift */,
 				A1B2C3D4E5F60047A1B2C3D4 /* DocumentStore.swift */,
 				A1B2C3D4E5F60046A1B2C3D4 /* ReaderLayout.swift */,
 				A1B2C3D4E5F60026A1B2C3D4 /* Assets.xcassets */,
@@ -141,6 +146,7 @@
 				A1B2C3D4E5F60043A1B2C3D4 /* DeviceFindingsTests.swift */,
 				A1B2C3D4E5F60045A1B2C3D4 /* DesignTokensTests.swift */,
 				A1B2C3D4E5F60061A1B2C3D4 /* ReaderTests.swift */,
+				A1B2C3D4E5F60064A1B2C3D4 /* ReaderControlTests.swift */,
 			);
 			path = PageTurnCloneTests;
 			sourceTree = "<group>";
@@ -257,6 +263,7 @@
 				A1B2C3D4E5F60070A1B2C3D4 /* ReaderView.swift in Sources */,
 				A1B2C3D4E5F60059A1B2C3D4 /* PDFPageView.swift in Sources */,
 				A1B2C3D4E5F60058A1B2C3D4 /* ReaderModel.swift in Sources */,
+				A1B2C3D4E5F60073A1B2C3D4 /* ReaderFaceInput.swift in Sources */,
 				A1B2C3D4E5F60057A1B2C3D4 /* DocumentStore.swift in Sources */,
 				A1B2C3D4E5F60056A1B2C3D4 /* ReaderLayout.swift in Sources */,
 			);
@@ -271,6 +278,7 @@
 				A1B2C3D4E5F60053A1B2C3D4 /* DeviceFindingsTests.swift in Sources */,
 				A1B2C3D4E5F60055A1B2C3D4 /* DesignTokensTests.swift in Sources */,
 				A1B2C3D4E5F60071A1B2C3D4 /* ReaderTests.swift in Sources */,
+				A1B2C3D4E5F60074A1B2C3D4 /* ReaderControlTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
