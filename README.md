@@ -43,6 +43,7 @@ Try it: push your lips to the right and hold for a beat, and Last Gesture should
   - `ReaderModel.swift`, `ReaderLayout.swift`, `DocumentStore.swift`: page state, page arithmetic, and the saved copy.
   - `PDFPageView.swift`: PDFKit's view wrapped for SwiftUI.
   - `ReaderFaceInput.swift`: passes gestures and face loss to the reader.
+  - `SettingsView.swift`, `GestureSettings.swift`: gesture choices, saved between launches.
   - `FaceTestView.swift`: starts and stops the camera for the debug screen.
   - `DebugView.swift`: the Phase 0 screen.
   - `FaceTracker.swift`: the ARKit session wrapper. The only file that imports ARKit.

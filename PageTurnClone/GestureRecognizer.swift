@@ -46,6 +46,8 @@ struct GestureRecognizer {
 
     var configuration = Configuration()
     var mode: GestureMode = .both
+    /// When true, a left wink goes forward and a right wink goes back.
+    var isWinkSwapped: Bool = false
 
     /// The current resting baseline for each tracked value, for the debug view.
     var displayedBaselines: [String: Float] {
@@ -151,6 +153,9 @@ struct GestureRecognizer {
             otherSide: reading.mouthRight
         )
 
+        let rightWinkTurn: PageTurnGesture = isWinkSwapped ? .previousPage : .nextPage
+        let leftWinkTurn: PageTurnGesture = isWinkSwapped ? .nextPage : .previousPage
+
         switch mode {
         case .mouth:
             if mouthRight.evaluate(condition: mouthRightActive, at: time, lastFired: &lastFired, configuration: configuration) {
@@ -161,17 +166,17 @@ struct GestureRecognizer {
             }
         case .wink:
             if winkRight.evaluate(condition: winkRightActive, at: time, lastFired: &lastFired, configuration: configuration) {
-                return .nextPage
+                return rightWinkTurn
             }
             if winkLeft.evaluate(condition: winkLeftActive, at: time, lastFired: &lastFired, configuration: configuration) {
-                return .previousPage
+                return leftWinkTurn
             }
         case .both:
             if winkRight.evaluate(condition: winkRightActive, at: time, lastFired: &lastFired, configuration: configuration) {
-                return .nextPage
+                return rightWinkTurn
             }
             if winkLeft.evaluate(condition: winkLeftActive, at: time, lastFired: &lastFired, configuration: configuration) {
-                return .previousPage
+                return leftWinkTurn
             }
             if mouthRight.evaluate(condition: mouthRightActive, at: time, lastFired: &lastFired, configuration: configuration) {
                 return .nextPage

@@ -4,6 +4,8 @@ What is being built, what comes after, and what was set aside on purpose.
 
 ## Now: Phase 1, the PDF Viewer
 
+All four segments are built. Still to do: try it on the iPad.
+
 1. Style foundation: recorded choices and color tokens.
 2. Reader: import a PDF, show it, remember the last page. One page in portrait, two in landscape.
 3. Controls: wink and mouth gestures, edge taps, a face-lost warning, and a page-turn cue.

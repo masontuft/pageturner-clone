@@ -10,7 +10,8 @@ struct ReaderView: View {
     @StateObject private var faceInput = ReaderFaceInput()
     @Environment(\.scenePhase) private var scenePhase
     @State private var isChoosingFile = false
-    @State private var isShowingFaceTest = false
+    @State private var isShowingSettings = false
+    @State private var isTestingFace = false
     @State private var isShowingControls = true
 
     var body: some View {
@@ -28,13 +29,15 @@ struct ReaderView: View {
                 isShowingControls = true
             }
         }
-        .sheet(isPresented: $isShowingFaceTest) {
-            FaceTestView(tracker: faceInput.tracker)
+        .sheet(isPresented: $isShowingSettings) {
+            SettingsView(tracker: faceInput.tracker) { isTesting in
+                isTestingFace = isTesting
+            }
         }
         .onAppear { updateCamera() }
         .onChange(of: scenePhase) { updateCamera() }
         .onChange(of: model.document != nil) { updateCamera() }
-        .onChange(of: isShowingFaceTest) { updateCamera() }
+        .onChange(of: isTestingFace) { updateCamera() }
         .alert(
             "Could Not Open the File",
             isPresented: Binding(
@@ -78,14 +81,14 @@ struct ReaderView: View {
     private func updateCamera() {
         faceInput.setCameraRunning(ReaderFaceInput.shouldRunCamera(
             hasDocument: model.document != nil,
-            isTestingFace: isShowingFaceTest,
+            isTestingFace: isTestingFace,
             isInBackground: scenePhase == .background
         ))
     }
 
     /// Turn for a face gesture, unless something is covering the music.
     private func turn(_ gesture: PageTurnGesture, pagesPerScreen: Int) {
-        guard !isShowingFaceTest, !isChoosingFile else { return }
+        guard !isShowingSettings, !isChoosingFile else { return }
         let pageBefore: Int = model.pageIndex
         switch gesture {
         case .nextPage:
@@ -192,7 +195,7 @@ struct ReaderView: View {
             HStack(spacing: Spacing.medium) {
                 Button("Choose a PDF") { isChoosingFile = true }
                     .buttonStyle(FilledButtonStyle())
-                Button("Face Test") { isShowingFaceTest = true }
+                Button("Settings") { isShowingSettings = true }
                     .buttonStyle(FilledButtonStyle())
             }
 #if targetEnvironment(simulator)
@@ -215,7 +218,7 @@ struct ReaderView: View {
                 .foregroundStyle(Palette.textMuted.color)
             Button("Choose a PDF") { isChoosingFile = true }
                 .buttonStyle(FilledButtonStyle())
-            Button("Face Test") { isShowingFaceTest = true }
+            Button("Settings") { isShowingSettings = true }
                 .frame(minHeight: 44)
         }
         .foregroundStyle(Palette.text.color)

@@ -37,7 +37,7 @@ final class ReaderControlTests: XCTestCase {
     }
 
     func testTrackerSendsOneEventPerGesture() {
-        let tracker: FaceTracker = FaceTracker()
+        let tracker: FaceTracker = FaceTracker(settings: .isolated())
         var received: [PageTurnGesture] = []
         let subscription: AnyCancellable = tracker.gestures.sink { received.append($0) }
         for frame in SimulatedGesture.winkRight.frames {
@@ -48,7 +48,7 @@ final class ReaderControlTests: XCTestCase {
     }
 
     func testWinkIsTheDefaultSoAMouthShiftIsIgnored() {
-        let tracker: FaceTracker = FaceTracker()
+        let tracker: FaceTracker = FaceTracker(settings: .isolated())
         for frame in SimulatedGesture.mouthRight.frames {
             tracker.process(frame.reading, at: Date(timeIntervalSinceReferenceDate: frame.offset))
         }
@@ -56,7 +56,7 @@ final class ReaderControlTests: XCTestCase {
     }
 
     func testFaceIsLostUntilAFrameArrives() {
-        let input: ReaderFaceInput = ReaderFaceInput()
+        let input: ReaderFaceInput = ReaderFaceInput(tracker: FaceTracker(settings: .isolated()))
         XCTAssertTrue(input.isFaceLost)
         input.tracker.process(BlendShapeReading(), at: Date())
         XCTAssertFalse(input.isFaceLost)
