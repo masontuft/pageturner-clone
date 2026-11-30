@@ -16,6 +16,7 @@ final class FaceTracker: NSObject, ObservableObject, ARSessionDelegate {
     @Published private(set) var lastGesture: PageTurnGesture?
     @Published private(set) var lastGestureAt: Date?
     @Published private(set) var isSimulating = false
+    @Published private(set) var winkPeaks = WinkPeaks()
 
     @Published var gestureMode: GestureMode = .both {
         didSet { recognizer.mode = gestureMode }
@@ -62,6 +63,7 @@ final class FaceTracker: NSObject, ObservableObject, ARSessionDelegate {
         let event: PageTurnGesture? = recognizer.update(with: reading, at: time)
         faceDetected = true
         self.reading = reading
+        winkPeaks.record(reading)
         baselines = recognizer.displayedBaselines
         if let detectedGesture = event {
             lastGesture = detectedGesture
@@ -88,6 +90,11 @@ final class FaceTracker: NSObject, ObservableObject, ARSessionDelegate {
         isSimulating = false
     }
 #endif
+
+    /// Start the wink peaks over, before trying another wink.
+    func resetWinkPeaks() {
+        winkPeaks = WinkPeaks()
+    }
 
     // MARK: - ARSessionDelegate
 
@@ -124,26 +131,36 @@ final class FaceTracker: NSObject, ObservableObject, ARSessionDelegate {
         // The session resumes on its own. Nothing to do here.
     }
 
+    /// Translate ARKit's values into a reading where left and right mean the
+    /// user's own left and right. On a real device ARKit's sides came out
+    /// mirrored for both mouth and eyes, so every left and right pair is
+    /// swapped here.
+    static func reading(from shapes: [ARFaceAnchor.BlendShapeLocation: NSNumber]) -> BlendShapeReading {
+        BlendShapeReading(
+            jawOpen: shapes[.jawOpen]?.floatValue ?? 0,
+            mouthLeft: shapes[.mouthRight]?.floatValue ?? 0,
+            mouthRight: shapes[.mouthLeft]?.floatValue ?? 0,
+            mouthSmileLeft: shapes[.mouthSmileRight]?.floatValue ?? 0,
+            mouthSmileRight: shapes[.mouthSmileLeft]?.floatValue ?? 0,
+            eyeBlinkLeft: shapes[.eyeBlinkRight]?.floatValue ?? 0,
+            eyeBlinkRight: shapes[.eyeBlinkLeft]?.floatValue ?? 0,
+            mouthPucker: shapes[.mouthPucker]?.floatValue ?? 0,
+            cheekPuff: shapes[.cheekPuff]?.floatValue ?? 0,
+            tongueOut: shapes[.tongueOut]?.floatValue ?? 0
+        )
+    }
+
     private func handle(anchors: [ARAnchor]) {
         DispatchQueue.main.async { [weak self] in
             guard let self else { return }
-            guard let faceAnchor = anchors.compactMap({ $0 as? ARFaceAnchor }).first else {
+            // ARKit can keep sending an anchor for a face it has lost, with
+            // isTracked set to false.
+            guard let faceAnchor = anchors.compactMap({ $0 as? ARFaceAnchor }).first,
+                  faceAnchor.isTracked else {
                 self.updateFaceDetected(false)
                 return
             }
-            let shapes = faceAnchor.blendShapes
-            let reading = BlendShapeReading(
-                jawOpen: shapes[.jawOpen]?.floatValue ?? 0,
-                mouthLeft: shapes[.mouthLeft]?.floatValue ?? 0,
-                mouthRight: shapes[.mouthRight]?.floatValue ?? 0,
-                mouthSmileLeft: shapes[.mouthSmileLeft]?.floatValue ?? 0,
-                mouthSmileRight: shapes[.mouthSmileRight]?.floatValue ?? 0,
-                eyeBlinkLeft: shapes[.eyeBlinkLeft]?.floatValue ?? 0,
-                eyeBlinkRight: shapes[.eyeBlinkRight]?.floatValue ?? 0,
-                mouthPucker: shapes[.mouthPucker]?.floatValue ?? 0,
-                cheekPuff: shapes[.cheekPuff]?.floatValue ?? 0,
-                tongueOut: shapes[.tongueOut]?.floatValue ?? 0
-            )
+            let reading: BlendShapeReading = Self.reading(from: faceAnchor.blendShapes)
             self.process(reading, at: Date())
         }
     }
