@@ -13,6 +13,18 @@ enum GestureMode: String, CaseIterable {
     case both
 }
 
+/// How easily gestures fire, as one number from 0 to 1. Low values ask for
+/// bigger, longer movements. High values accept smaller, shorter ones.
+enum GestureSensitivity {
+    static let range: ClosedRange<Float> = 0...1
+    /// The thresholds and hold time the recognizer shipped with.
+    static let standard: Float = 0.5
+
+    static func clamped(_ value: Float) -> Float {
+        min(max(value, range.lowerBound), range.upperBound)
+    }
+}
+
 /// Pure gesture logic. Takes blend shape numbers in, emits page turn events
 /// out. No ARKit dependency, so it runs in unit tests with scripted number
 /// sequences and no camera.
@@ -42,9 +54,30 @@ struct GestureRecognizer {
         var baselineTimeConstant: TimeInterval = 3.0
         /// A value within this far of its baseline counts as at rest.
         var restBand: Float = 0.05
+
+        /// This configuration with the thresholds and hold time scaled for a
+        /// sensitivity. The scale is 1 at standard, so standard changes nothing.
+        /// Lowest: thresholds x1.25 and hold x1.33 (0.20 s). Highest: thresholds
+        /// x0.75 and hold x0.67 (0.10 s). Cooldown and baseline are left alone,
+        /// since they guard against double turns, not against missed gestures.
+        func adjusted(forSensitivity sensitivity: Float) -> Configuration {
+            let offset: Float = GestureSensitivity.standard - GestureSensitivity.clamped(sensitivity)
+            let thresholdScale: Float = 1 + offset * 0.5
+            let holdScale: Double = 1 + Double(offset) * (2.0 / 3.0)
+            var adjusted: Configuration = self
+            adjusted.winkThresholdAboveBaseline *= thresholdScale
+            adjusted.winkAsymmetryThreshold *= thresholdScale
+            adjusted.mouthThresholdAboveBaseline *= thresholdScale
+            adjusted.mouthAsymmetryThreshold *= thresholdScale
+            adjusted.holdDuration *= holdScale
+            return adjusted
+        }
     }
 
+    /// The standard values. Sensitivity scales these into the live ones.
     var configuration = Configuration()
+    /// 0 to 1, where 0.5 is standard.
+    var sensitivity: Float = GestureSensitivity.standard
     var mode: GestureMode = .both
     /// When true, a left wink goes forward and a right wink goes back.
     var isWinkSwapped: Bool = false
@@ -105,6 +138,11 @@ struct GestureRecognizer {
         }
     }
 
+    /// The values in force this frame, after sensitivity.
+    private var activeConfiguration: Configuration {
+        configuration.adjusted(forSensitivity: sensitivity)
+    }
+
     private var winkLeft = Channel()
     private var winkRight = Channel()
     private var mouthLeft = Channel()
@@ -117,6 +155,7 @@ struct GestureRecognizer {
     /// Feed one frame of numbers. Returns a gesture when one completes,
     /// otherwise nil. The caller passes the time so tests can script it.
     mutating func update(with reading: BlendShapeReading, at time: Date) -> PageTurnGesture? {
+        let activeConfiguration: Configuration = self.activeConfiguration
         let delta = lastUpdate.map { time.timeIntervalSince($0) } ?? 0
         lastUpdate = time
         guard delta >= 0 else { return nil }
@@ -127,30 +166,34 @@ struct GestureRecognizer {
             return nil
         }
 
-        winkLeft.adaptBaseline(value: reading.eyeBlinkLeft, delta: delta, configuration: configuration)
-        winkRight.adaptBaseline(value: reading.eyeBlinkRight, delta: delta, configuration: configuration)
-        mouthLeft.adaptBaseline(value: reading.mouthLeft, delta: delta, configuration: configuration)
-        mouthRight.adaptBaseline(value: reading.mouthRight, delta: delta, configuration: configuration)
+        winkLeft.adaptBaseline(value: reading.eyeBlinkLeft, delta: delta, configuration: activeConfiguration)
+        winkRight.adaptBaseline(value: reading.eyeBlinkRight, delta: delta, configuration: activeConfiguration)
+        mouthLeft.adaptBaseline(value: reading.mouthLeft, delta: delta, configuration: activeConfiguration)
+        mouthRight.adaptBaseline(value: reading.mouthRight, delta: delta, configuration: activeConfiguration)
 
         let winkRightActive = isWink(
             closedEye: reading.eyeBlinkRight,
             closedBaseline: winkRight.baseline,
-            openEye: reading.eyeBlinkLeft
+            openEye: reading.eyeBlinkLeft,
+            configuration: activeConfiguration
         )
         let winkLeftActive = isWink(
             closedEye: reading.eyeBlinkLeft,
             closedBaseline: winkLeft.baseline,
-            openEye: reading.eyeBlinkRight
+            openEye: reading.eyeBlinkRight,
+            configuration: activeConfiguration
         )
         let mouthRightActive = isMouthShift(
             movedSide: reading.mouthRight,
             movedBaseline: mouthRight.baseline,
-            otherSide: reading.mouthLeft
+            otherSide: reading.mouthLeft,
+            configuration: activeConfiguration
         )
         let mouthLeftActive = isMouthShift(
             movedSide: reading.mouthLeft,
             movedBaseline: mouthLeft.baseline,
-            otherSide: reading.mouthRight
+            otherSide: reading.mouthRight,
+            configuration: activeConfiguration
         )
 
         let rightWinkTurn: PageTurnGesture = isWinkSwapped ? .previousPage : .nextPage
@@ -158,30 +201,30 @@ struct GestureRecognizer {
 
         switch mode {
         case .mouth:
-            if mouthRight.evaluate(condition: mouthRightActive, at: time, lastFired: &lastFired, configuration: configuration) {
+            if mouthRight.evaluate(condition: mouthRightActive, at: time, lastFired: &lastFired, configuration: activeConfiguration) {
                 return .nextPage
             }
-            if mouthLeft.evaluate(condition: mouthLeftActive, at: time, lastFired: &lastFired, configuration: configuration) {
+            if mouthLeft.evaluate(condition: mouthLeftActive, at: time, lastFired: &lastFired, configuration: activeConfiguration) {
                 return .previousPage
             }
         case .wink:
-            if winkRight.evaluate(condition: winkRightActive, at: time, lastFired: &lastFired, configuration: configuration) {
+            if winkRight.evaluate(condition: winkRightActive, at: time, lastFired: &lastFired, configuration: activeConfiguration) {
                 return rightWinkTurn
             }
-            if winkLeft.evaluate(condition: winkLeftActive, at: time, lastFired: &lastFired, configuration: configuration) {
+            if winkLeft.evaluate(condition: winkLeftActive, at: time, lastFired: &lastFired, configuration: activeConfiguration) {
                 return leftWinkTurn
             }
         case .both:
-            if winkRight.evaluate(condition: winkRightActive, at: time, lastFired: &lastFired, configuration: configuration) {
+            if winkRight.evaluate(condition: winkRightActive, at: time, lastFired: &lastFired, configuration: activeConfiguration) {
                 return rightWinkTurn
             }
-            if winkLeft.evaluate(condition: winkLeftActive, at: time, lastFired: &lastFired, configuration: configuration) {
+            if winkLeft.evaluate(condition: winkLeftActive, at: time, lastFired: &lastFired, configuration: activeConfiguration) {
                 return leftWinkTurn
             }
-            if mouthRight.evaluate(condition: mouthRightActive, at: time, lastFired: &lastFired, configuration: configuration) {
+            if mouthRight.evaluate(condition: mouthRightActive, at: time, lastFired: &lastFired, configuration: activeConfiguration) {
                 return .nextPage
             }
-            if mouthLeft.evaluate(condition: mouthLeftActive, at: time, lastFired: &lastFired, configuration: configuration) {
+            if mouthLeft.evaluate(condition: mouthLeftActive, at: time, lastFired: &lastFired, configuration: activeConfiguration) {
                 return .previousPage
             }
         }
@@ -207,12 +250,12 @@ struct GestureRecognizer {
         mouthRight.baseline = reading.mouthRight
     }
 
-    private func isWink(closedEye: Float, closedBaseline: Float, openEye: Float) -> Bool {
+    private func isWink(closedEye: Float, closedBaseline: Float, openEye: Float, configuration: Configuration) -> Bool {
         (closedEye - closedBaseline) >= configuration.winkThresholdAboveBaseline
             && (closedEye - openEye) >= configuration.winkAsymmetryThreshold
     }
 
-    private func isMouthShift(movedSide: Float, movedBaseline: Float, otherSide: Float) -> Bool {
+    private func isMouthShift(movedSide: Float, movedBaseline: Float, otherSide: Float, configuration: Configuration) -> Bool {
         (movedSide - movedBaseline) >= configuration.mouthThresholdAboveBaseline
             && (movedSide - otherSide) >= configuration.mouthAsymmetryThreshold
     }

@@ -11,9 +11,12 @@ All four segments are built. Still to do: try it on the iPad.
 3. Controls: wink and mouth gestures, edge taps, a face-lost warning, and a page-turn cue.
 4. Settings: gesture choice, swapping which eye goes forward, and a link to the debug screen.
 
+## Built after Phase 1
+
+- **Sensitivity slider.** Built on `feat/gesture-sensitivity`. The scale factors are a first guess, tested only against scripted sequences. Still to do: try it on the iPad and see whether High makes winks easier.
+
 ## Deferred from Phase 1
 
-- **Sensitivity slider.** Waiting until we know why winks are hard to trigger. New threshold values need testing against scripted sequences first.
 - **Resting value fix.** A resting value that jumps up by more than `restBand`, for example when the eyelids drop while looking down, is never learned. Handle with wink tuning.
 
 ## Phase 2: Library
