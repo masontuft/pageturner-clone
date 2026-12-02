@@ -1,0 +1,13 @@
+# macOS
+.DS_Store
+
+# Xcode per-user state
+xcuserdata/
+*.xcworkspace/xcuserdata/
+project.xcworkspace/
+DerivedData/
+build/
+
+# Release secrets: never commit these
+*.p8
+.release.env

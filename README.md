@@ -90,3 +90,13 @@ These need Mason, not guesses. They are also in `docs/ARCHITECTURE.md`.
 ## Full build guide
 
 The step-by-step guide for the whole app lives outside this repo at `~/workspace/your_files/pageturn-clone-build-guide.md`.
+
+## Releasing to TestFlight
+
+`scripts/release.sh` archives from a clean, up-to-date `main` and uploads to TestFlight. It signs and uploads with an App Store Connect API key, not the Apple account saved in Xcode. Setup, once:
+
+1. In App Store Connect, create a team API key and save the `.p8` file in `~/.appstoreconnect/private_keys/`.
+2. Copy `.release.env.example` to `.release.env` and fill in the key path, key ID, issuer ID, and team ID. Git ignores that file and any `.p8`.
+
+To release: bump `CFBundleVersion` in `PageTurnClone/Info.plist` in a pull request, merge it, then run `scripts/release.sh`. Add `--check` to run only the safety checks. The script stops on the first failure and never retries.
+
