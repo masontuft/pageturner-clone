@@ -71,3 +71,40 @@ enum SimulatedGesture: CaseIterable {
         return reading
     }
 }
+
+/// A whole calibration as scripted frames, so the calibration screen can be
+/// tried in the simulator: a rest, then three right winks and three left.
+enum SimulatedCalibration {
+
+    static var frames: [SimulatedFrame] {
+        let resting: Float = 0.1
+        let peaks: [Float] = [0.85, 0.8, 0.9, 0.85, 0.8, 0.9]
+        var readings: [BlendShapeReading] = Array(
+            repeating: BlendShapeReading(eyeBlinkLeft: resting, eyeBlinkRight: resting),
+            count: 72
+        )
+        for (index, peak): (Int, Float) in peaks.enumerated() {
+            let isRight: Bool = index < 3
+            var values: [Float] = [0.3, 0.55, 0.75].map { (fraction: Float) -> Float in
+                resting + (peak - resting) * fraction
+            }
+            values.append(contentsOf: Array(repeating: peak, count: 18))
+            values.append(contentsOf: [0.75, 0.55, 0.3].map { (fraction: Float) -> Float in
+                resting + (peak - resting) * fraction
+            })
+            for value in values {
+                readings.append(isRight
+                    ? BlendShapeReading(eyeBlinkLeft: resting, eyeBlinkRight: value)
+                    : BlendShapeReading(eyeBlinkLeft: value, eyeBlinkRight: resting))
+            }
+            readings.append(contentsOf: Array(
+                repeating: BlendShapeReading(eyeBlinkLeft: resting, eyeBlinkRight: resting),
+                count: 18
+            ))
+        }
+        return readings.enumerated().map { (index: Int, reading: BlendShapeReading) -> SimulatedFrame in
+            SimulatedFrame(offset: TimeInterval(index) / 60.0, reading: reading)
+        }
+    }
+}
+

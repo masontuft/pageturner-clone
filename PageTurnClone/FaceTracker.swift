@@ -2,6 +2,13 @@ import ARKit
 import Combine
 import Foundation
 
+/// One reading with the time it was taken, for anything that needs the frames
+/// themselves, such as the wink calibration.
+struct FaceFrame {
+    let reading: BlendShapeReading
+    let time: Date
+}
+
 /// Runs the ARKit face tracking session and publishes blend shape readings.
 /// This is the only type that knows about ARKit. Everything downstream,
 /// the recognizer and the UI, works with plain numbers.
@@ -33,7 +40,7 @@ final class FaceTracker: NSObject, ObservableObject, ARSessionDelegate {
         }
     }
 
-    /// 0 to 1, where 0.5 is standard. Higher accepts smaller, shorter gestures.
+    /// 0 to 1, where 0.5 is standard. Higher accepts smaller gestures.
     @Published var gestureSensitivity: Float {
         didSet {
             recognizer.sensitivity = gestureSensitivity
@@ -41,10 +48,22 @@ final class FaceTracker: NSObject, ObservableObject, ARSessionDelegate {
         }
     }
 
+    /// 0 to 1, where 0.5 is standard. Higher accepts shorter gestures.
+    @Published var gestureDurationSensitivity: Float {
+        didSet {
+            recognizer.durationSensitivity = gestureDurationSensitivity
+            settings.durationSensitivity = gestureDurationSensitivity
+        }
+    }
+
     private let settings: GestureSettings
 
     /// One value per detected gesture, for whoever turns the pages.
     let gestures = PassthroughSubject<PageTurnGesture, Never>()
+
+    /// Every frame, about 60 a second. Nothing observes this by default, so it
+    /// costs nothing until the calibration screen subscribes.
+    let frames = PassthroughSubject<FaceFrame, Never>()
 
     private let session = ARSession()
     private var recognizer = GestureRecognizer()
@@ -55,10 +74,12 @@ final class FaceTracker: NSObject, ObservableObject, ARSessionDelegate {
         gestureMode = settings.mode
         isWinkSwapped = settings.isWinkSwapped
         gestureSensitivity = settings.sensitivity
+        gestureDurationSensitivity = settings.durationSensitivity
         super.init()
         recognizer.mode = gestureMode
         recognizer.isWinkSwapped = isWinkSwapped
         recognizer.sensitivity = gestureSensitivity
+        recognizer.durationSensitivity = gestureDurationSensitivity
         session.delegate = self
     }
 
@@ -101,6 +122,7 @@ final class FaceTracker: NSObject, ObservableObject, ARSessionDelegate {
             lastGestureAt = Date()
             gestures.send(detectedGesture)
         }
+        frames.send(FaceFrame(reading: reading, time: time))
     }
 
 #if targetEnvironment(simulator)
@@ -109,12 +131,18 @@ final class FaceTracker: NSObject, ObservableObject, ARSessionDelegate {
     /// from sleep cannot change how long the gesture appears to be held.
     @MainActor
     func play(_ gesture: SimulatedGesture) async {
+        await play(frames: gesture.frames)
+    }
+
+    /// Play any scripted frames the same way, for example a whole calibration.
+    @MainActor
+    func play(frames: [SimulatedFrame]) async {
         guard !isSimulating else { return }
         isSimulating = true
         lastGesture = nil
         lastGestureAt = nil
         let start: Date = Date()
-        for frame in gesture.frames {
+        for frame in frames {
             process(frame.reading, at: start.addingTimeInterval(frame.offset))
             try? await Task.sleep(for: .seconds(1.0 / 60.0))
         }
@@ -197,7 +225,7 @@ final class FaceTracker: NSObject, ObservableObject, ARSessionDelegate {
         }
     }
 
-    private func updateFaceDetected(_ detected: Bool) {
+    func updateFaceDetected(_ detected: Bool) {
         if faceDetected != detected {
             faceDetected = detected
         }
