@@ -38,5 +38,4 @@ All four segments are built. Still to do: try it on the iPad.
 - If camera access is denied, the reader only says the face is not detected. Say that access is off.
 - Confirm on the iPad: mouth direction, face-lost state, and which page each wink gives.
 - `testBlinkDoesNotTurnPage` holds for less than the hold time, so it does not exercise the one-eye rule.
-- `.gitignore` is missing and `.DS_Store` is committed.
 - From April 2027, TestFlight uploads need the iOS 27 SDK (Xcode 27).
