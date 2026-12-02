@@ -33,6 +33,14 @@ final class FaceTracker: NSObject, ObservableObject, ARSessionDelegate {
         }
     }
 
+    /// 0 to 1, where 0.5 is standard. Higher accepts smaller, shorter gestures.
+    @Published var gestureSensitivity: Float {
+        didSet {
+            recognizer.sensitivity = gestureSensitivity
+            settings.sensitivity = gestureSensitivity
+        }
+    }
+
     private let settings: GestureSettings
 
     /// One value per detected gesture, for whoever turns the pages.
@@ -46,9 +54,11 @@ final class FaceTracker: NSObject, ObservableObject, ARSessionDelegate {
         self.settings = settings
         gestureMode = settings.mode
         isWinkSwapped = settings.isWinkSwapped
+        gestureSensitivity = settings.sensitivity
         super.init()
         recognizer.mode = gestureMode
         recognizer.isWinkSwapped = isWinkSwapped
+        recognizer.sensitivity = gestureSensitivity
         session.delegate = self
     }
 

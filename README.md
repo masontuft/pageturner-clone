@@ -30,6 +30,7 @@ The first launch asks for camera permission. Say yes, the app cannot track your 
 - Tracking Status: Face Detected when your face is in frame, No Face in Frame when it is not.
 - Last Gesture: the most recent page turn event, Next Page or Previous Page, and when it fired.
 - Gesture Mode: Mouth, Wink, or Both. Wink is the default.
+- Sensitivity: a slider in Settings, saved between launches. Raise it if winks are missed, lower it if pages turn by accident. It scales how far a gesture must move and how long it is held, and the middle is the standard setting.
 - Live Blend Shapes: ten values from 0 to 1, each with a bar and its resting baseline. The rest number is what the detector measures against, so watch it while you sit at your normal reading distance.
 - Controls: Reset Baseline re-learns the resting values from your current face. Pause Tracking stops the camera session.
 
