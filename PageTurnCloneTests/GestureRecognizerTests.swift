@@ -185,22 +185,27 @@ final class GestureRecognizerTests: XCTestCase {
         XCTAssertTrue(events.isEmpty, "Mouth mode off means a mouth shift must not fire.")
     }
 
-    // MARK: - Sensitivity
+    // MARK: - Sensitivity and duration
 
-    /// Rest, then hold `sample`, at a given sensitivity.
+    /// Rest, then hold `sample`, at the given slider positions.
     private func events(
-        atSensitivity sensitivity: Float,
+        atSensitivity sensitivity: Float = GestureSensitivity.standard,
+        duration: Float = GestureSensitivity.standard,
         holdSeconds: TimeInterval = 0.5,
         sample: BlendShapeReading
     ) -> [PageTurnGesture] {
         var recognizer = GestureRecognizer()
         recognizer.sensitivity = sensitivity
+        recognizer.durationSensitivity = duration
         return restThenHold(recognizer: &recognizer, holdSeconds: holdSeconds, sample: sample)
     }
 
-    func testStandardSensitivityLeavesConfigurationUnchanged() {
+    func testStandardSlidersLeaveConfigurationUnchanged() {
         let base = GestureRecognizer.Configuration()
-        let adjusted = base.adjusted(forSensitivity: GestureSensitivity.standard)
+        let adjusted = base.adjusted(
+            forSensitivity: GestureSensitivity.standard,
+            durationSensitivity: GestureSensitivity.standard
+        )
         XCTAssertEqual(adjusted.winkThresholdAboveBaseline, base.winkThresholdAboveBaseline)
         XCTAssertEqual(adjusted.winkAsymmetryThreshold, base.winkAsymmetryThreshold)
         XCTAssertEqual(adjusted.mouthThresholdAboveBaseline, base.mouthThresholdAboveBaseline)
@@ -208,26 +213,36 @@ final class GestureRecognizerTests: XCTestCase {
         XCTAssertEqual(adjusted.holdDuration, base.holdDuration)
     }
 
-    func testSensitivityEndsScaleThresholdsAndHold() {
+    func testSensitivityMovesOnlyTheThresholds() {
         let base = GestureRecognizer.Configuration()
-        let low = base.adjusted(forSensitivity: 0)
-        let high = base.adjusted(forSensitivity: 1)
+        let low = base.adjusted(forSensitivity: 0, durationSensitivity: GestureSensitivity.standard)
+        let high = base.adjusted(forSensitivity: 1, durationSensitivity: GestureSensitivity.standard)
         XCTAssertEqual(low.winkThresholdAboveBaseline, 0.4375, accuracy: 0.0001)
-        XCTAssertEqual(low.holdDuration, 0.20, accuracy: 0.0001)
         XCTAssertEqual(high.winkThresholdAboveBaseline, 0.2625, accuracy: 0.0001)
-        XCTAssertEqual(high.holdDuration, 0.10, accuracy: 0.0001)
+        XCTAssertEqual(low.holdDuration, base.holdDuration, "Sensitivity must not change the hold time.")
+        XCTAssertEqual(high.holdDuration, base.holdDuration)
         XCTAssertEqual(high.cooldown, base.cooldown, "Cooldown guards double turns, so it never moves.")
     }
 
-    func testOutOfRangeSensitivityIsClamped() {
+    func testDurationMovesOnlyTheHoldTime() {
+        let base = GestureRecognizer.Configuration()
+        let low = base.adjusted(forSensitivity: GestureSensitivity.standard, durationSensitivity: 0)
+        let high = base.adjusted(forSensitivity: GestureSensitivity.standard, durationSensitivity: 1)
+        XCTAssertEqual(low.holdDuration, 0.25, accuracy: 0.0001)
+        XCTAssertEqual(high.holdDuration, 0.05, accuracy: 0.0001)
+        XCTAssertEqual(low.winkThresholdAboveBaseline, base.winkThresholdAboveBaseline)
+        XCTAssertEqual(high.mouthAsymmetryThreshold, base.mouthAsymmetryThreshold)
+    }
+
+    func testOutOfRangeSlidersAreClamped() {
         let base = GestureRecognizer.Configuration()
         XCTAssertEqual(
-            base.adjusted(forSensitivity: 5).holdDuration,
-            base.adjusted(forSensitivity: 1).holdDuration
+            base.adjusted(forSensitivity: 5, durationSensitivity: 5).holdDuration,
+            base.adjusted(forSensitivity: 1, durationSensitivity: 1).holdDuration
         )
         XCTAssertEqual(
-            base.adjusted(forSensitivity: -5).holdDuration,
-            base.adjusted(forSensitivity: 0).holdDuration
+            base.adjusted(forSensitivity: -5, durationSensitivity: -5).winkThresholdAboveBaseline,
+            base.adjusted(forSensitivity: 0, durationSensitivity: 0).winkThresholdAboveBaseline
         )
     }
 
@@ -236,40 +251,49 @@ final class GestureRecognizerTests: XCTestCase {
         // misses the standard 0.35 rise but clears the high setting's 0.26.
         let marginal = sample(eyeBlinkLeft: 0.1, eyeBlinkRight: 0.4)
         XCTAssertEqual(events(atSensitivity: 1, sample: marginal), [.nextPage])
-        XCTAssertTrue(events(atSensitivity: GestureSensitivity.standard, sample: marginal).isEmpty)
+        XCTAssertTrue(events(sample: marginal).isEmpty)
         XCTAssertTrue(events(atSensitivity: 0, sample: marginal).isEmpty)
+        XCTAssertTrue(events(duration: 1, sample: marginal).isEmpty, "Duration must not lower the threshold.")
     }
 
     func testMarginalMouthShiftOnlyFiresAtHighSensitivity() {
         let marginal = sample(mouthLeft: 0, mouthRight: 0.3)
         XCTAssertEqual(events(atSensitivity: 1, sample: marginal), [.nextPage])
-        XCTAssertTrue(events(atSensitivity: GestureSensitivity.standard, sample: marginal).isEmpty)
+        XCTAssertTrue(events(sample: marginal).isEmpty)
     }
 
-    func testStrongWinkFiresAtEverySensitivity() {
+    func testStrongWinkFiresAtEverySliderPosition() {
         let strong = sample(eyeBlinkLeft: 0.1, eyeBlinkRight: 0.85)
-        for sensitivity: Float in [0, 0.25, 0.5, 0.75, 1] {
-            XCTAssertEqual(events(atSensitivity: sensitivity, sample: strong), [.nextPage], "Sensitivity \(sensitivity)")
+        for position: Float in [0, 0.25, 0.5, 0.75, 1] {
+            XCTAssertEqual(events(atSensitivity: position, duration: position, sample: strong), [.nextPage], "Position \(position)")
         }
     }
 
-    func testBlinkNeverFiresAtAnySensitivity() {
+    func testBlinkNeverFiresAtAnySliderPosition() {
         // Both eyes close together, so the gap is zero whatever the setting.
         let blink = sample(eyeBlinkLeft: 0.8, eyeBlinkRight: 0.8)
-        for sensitivity: Float in [0, 0.5, 1] {
-            XCTAssertTrue(events(atSensitivity: sensitivity, sample: blink).isEmpty, "Sensitivity \(sensitivity)")
+        for position: Float in [0, 0.5, 1] {
+            XCTAssertTrue(events(atSensitivity: position, duration: position, sample: blink).isEmpty, "Position \(position)")
         }
     }
 
-    func testShorterHoldOnlyFiresAtHighSensitivity() {
-        // Held 0.12 s: past high's 0.10 s hold, short of standard's 0.15 s.
+    func testShorterHoldOnlyFiresAtHighDuration() {
+        // Held 0.12 s: past a 0.10 s hold, short of standard's 0.15 s.
         let strong = sample(eyeBlinkLeft: 0.1, eyeBlinkRight: 0.85)
-        XCTAssertEqual(events(atSensitivity: 1, holdSeconds: 0.12, sample: strong), [.nextPage])
-        XCTAssertTrue(events(atSensitivity: GestureSensitivity.standard, holdSeconds: 0.12, sample: strong).isEmpty)
+        XCTAssertEqual(events(duration: 1, holdSeconds: 0.12, sample: strong), [.nextPage])
+        XCTAssertTrue(events(holdSeconds: 0.12, sample: strong).isEmpty)
+        XCTAssertTrue(events(atSensitivity: 1, holdSeconds: 0.12, sample: strong).isEmpty, "Sensitivity must not shorten the hold.")
     }
 
-    func testHighSensitivityStillFiresOncePerWink() {
+    func testVeryShortWinkFiresAtTheTopOfTheDurationRange() {
+        // The widened range reaches a 0.05 s hold, below the old 0.10 s floor.
         let strong = sample(eyeBlinkLeft: 0.1, eyeBlinkRight: 0.85)
-        XCTAssertEqual(events(atSensitivity: 1, holdSeconds: 2.0, sample: strong), [.nextPage])
+        XCTAssertEqual(events(duration: 1, holdSeconds: 0.07, sample: strong), [.nextPage])
+        XCTAssertTrue(events(duration: 0.75, holdSeconds: 0.07, sample: strong).isEmpty)
+    }
+
+    func testHighSlidersStillFireOncePerWink() {
+        let strong = sample(eyeBlinkLeft: 0.1, eyeBlinkRight: 0.85)
+        XCTAssertEqual(events(atSensitivity: 1, duration: 1, holdSeconds: 2.0, sample: strong), [.nextPage])
     }
 }

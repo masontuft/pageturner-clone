@@ -29,24 +29,51 @@ struct SettingsView: View {
                 .listRowBackground(Palette.surface.color)
 
                 Section {
-                    Slider(value: $tracker.gestureSensitivity, in: GestureSensitivity.range) {
-                        Text("Gesture Sensitivity")
-                    } minimumValueLabel: {
-                        Text("Low")
-                    } maximumValueLabel: {
-                        Text("High")
+                    VStack(alignment: .leading, spacing: Spacing.extraSmall) {
+                        // A Slider's own label is not drawn, so the title is a separate Text.
+                        Text("Movement Sensitivity")
+                            .font(.subheadline)
+                            .accessibilityHidden(true)
+                        Slider(value: $tracker.gestureSensitivity, in: GestureSensitivity.range) {
+                            Text("Movement Sensitivity")
+                        } minimumValueLabel: {
+                            Text("Low")
+                        } maximumValueLabel: {
+                            Text("High")
+                        }
+                        .frame(minHeight: 44)
+                        .accessibilityValue(description(of: tracker.gestureSensitivity))
                     }
-                    .frame(minHeight: 44)
-                    .accessibilityValue(sensitivityDescription)
+                    VStack(alignment: .leading, spacing: Spacing.extraSmall) {
+                        Text("Hold Time Sensitivity")
+                            .font(.subheadline)
+                            .accessibilityHidden(true)
+                        Slider(value: $tracker.gestureDurationSensitivity, in: GestureSensitivity.range) {
+                            Text("Hold Time Sensitivity")
+                        } minimumValueLabel: {
+                            Text("Long")
+                        } maximumValueLabel: {
+                            Text("Short")
+                        }
+                        .frame(minHeight: 44)
+                        .accessibilityValue(description(of: tracker.gestureDurationSensitivity))
+                    }
                     Button("Reset to Standard") {
                         tracker.gestureSensitivity = GestureSensitivity.standard
+                        tracker.gestureDurationSensitivity = GestureSensitivity.standard
                     }
                     .frame(minHeight: 44)
-                    .disabled(tracker.gestureSensitivity == GestureSensitivity.standard)
+                    .disabled(isAtStandard)
+                    NavigationLink("Calibrate Winks") {
+                        calibration
+                            .onAppear { onTestingFace(true) }
+                            .onDisappear { onTestingFace(false) }
+                    }
+                    .frame(minHeight: 44)
                 } header: {
                     Text("Sensitivity")
                 } footer: {
-                    Text("Raise it if winks are missed. Lower it if pages turn by accident. Currently \(sensitivityDescription).")
+                    Text("Calibrate Winks sets both sliders from your own winks. Movement is how far your eye must close. Raise it if winks are missed. Hold time is how long the wink must last. Move it toward Short if quick winks are missed. Lower either one if pages turn by accident.")
                         .foregroundStyle(Palette.textMuted.color)
                 }
                 .listRowBackground(Palette.surface.color)
@@ -74,9 +101,29 @@ struct SettingsView: View {
         }
     }
 
-    private var sensitivityDescription: String {
-        let percent: Int = Int((tracker.gestureSensitivity * 100).rounded())
-        return tracker.gestureSensitivity == GestureSensitivity.standard ? "standard" : "\(percent) percent"
+    /// The calibration screen, or the unsupported message where the camera
+    /// cannot track a face. The simulator always gets the screen.
+    @ViewBuilder
+    private var calibration: some View {
+#if targetEnvironment(simulator)
+        WinkCalibrationView(tracker: tracker)
+#else
+        if tracker.isSupported {
+            WinkCalibrationView(tracker: tracker)
+        } else {
+            UnsupportedDeviceView()
+        }
+#endif
+    }
+
+    private var isAtStandard: Bool {
+        tracker.gestureSensitivity == GestureSensitivity.standard
+            && tracker.gestureDurationSensitivity == GestureSensitivity.standard
+    }
+
+    private func description(of value: Float) -> String {
+        let percent: Int = Int((value * 100).rounded())
+        return value == GestureSensitivity.standard ? "standard" : "\(percent) percent"
     }
 
     private var directionSummary: String {

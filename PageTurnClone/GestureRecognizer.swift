@@ -13,11 +13,13 @@ enum GestureMode: String, CaseIterable {
     case both
 }
 
-/// How easily gestures fire, as one number from 0 to 1. Low values ask for
-/// bigger, longer movements. High values accept smaller, shorter ones.
+/// How easily gestures fire, as one number from 0 to 1 on each of two sliders.
+/// Sensitivity is how far an eye or the mouth must move: low asks for bigger
+/// movements, high accepts smaller ones. Duration is how long the movement
+/// must be held: low asks for a longer hold, high accepts a shorter one.
 enum GestureSensitivity {
     static let range: ClosedRange<Float> = 0...1
-    /// The thresholds and hold time the recognizer shipped with.
+    /// The thresholds and hold time the recognizer shipped with, for both sliders.
     static let standard: Float = 0.5
 
     static func clamped(_ value: Float) -> Float {
@@ -55,15 +57,18 @@ struct GestureRecognizer {
         /// A value within this far of its baseline counts as at rest.
         var restBand: Float = 0.05
 
-        /// This configuration with the thresholds and hold time scaled for a
-        /// sensitivity. The scale is 1 at standard, so standard changes nothing.
-        /// Lowest: thresholds x1.25 and hold x1.33 (0.20 s). Highest: thresholds
-        /// x0.75 and hold x0.67 (0.10 s). Cooldown and baseline are left alone,
-        /// since they guard against double turns, not against missed gestures.
-        func adjusted(forSensitivity sensitivity: Float) -> Configuration {
-            let offset: Float = GestureSensitivity.standard - GestureSensitivity.clamped(sensitivity)
-            let thresholdScale: Float = 1 + offset * 0.5
-            let holdScale: Double = 1 + Double(offset) * (2.0 / 3.0)
+        /// This configuration with the thresholds scaled by sensitivity and the
+        /// hold time scaled by duration sensitivity. Each scale is 1 at standard,
+        /// so standard changes nothing.
+        /// Sensitivity: lowest is thresholds x1.25, highest is x0.75.
+        /// Duration: lowest is a 0.25 s hold, highest is 0.05 s.
+        /// Cooldown and baseline are left alone, since they guard against double
+        /// turns, not against missed gestures.
+        func adjusted(forSensitivity sensitivity: Float, durationSensitivity: Float) -> Configuration {
+            let thresholdOffset: Float = GestureSensitivity.standard - GestureSensitivity.clamped(sensitivity)
+            let holdOffset: Double = Double(GestureSensitivity.standard - GestureSensitivity.clamped(durationSensitivity))
+            let thresholdScale: Float = 1 + thresholdOffset * 0.5
+            let holdScale: Double = 1 + holdOffset * (4.0 / 3.0)
             var adjusted: Configuration = self
             adjusted.winkThresholdAboveBaseline *= thresholdScale
             adjusted.winkAsymmetryThreshold *= thresholdScale
@@ -76,8 +81,10 @@ struct GestureRecognizer {
 
     /// The standard values. Sensitivity scales these into the live ones.
     var configuration = Configuration()
-    /// 0 to 1, where 0.5 is standard.
+    /// How far a gesture must move, 0 to 1, where 0.5 is standard.
     var sensitivity: Float = GestureSensitivity.standard
+    /// How long a gesture must be held, 0 to 1, where 0.5 is standard.
+    var durationSensitivity: Float = GestureSensitivity.standard
     var mode: GestureMode = .both
     /// When true, a left wink goes forward and a right wink goes back.
     var isWinkSwapped: Bool = false
@@ -140,7 +147,7 @@ struct GestureRecognizer {
 
     /// The values in force this frame, after sensitivity.
     private var activeConfiguration: Configuration {
-        configuration.adjusted(forSensitivity: sensitivity)
+        configuration.adjusted(forSensitivity: sensitivity, durationSensitivity: durationSensitivity)
     }
 
     private var winkLeft = Channel()

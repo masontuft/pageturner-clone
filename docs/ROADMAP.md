@@ -13,7 +13,8 @@ All four segments are built. Still to do: try it on the iPad.
 
 ## Built after Phase 1
 
-- **Sensitivity slider.** Built on `feat/gesture-sensitivity`. The scale factors are a first guess, tested only against scripted sequences. Still to do: try it on the iPad and see whether High makes winks easier.
+- **Sensitivity slider.** Built. It helped on the iPad.
+- **Hold time slider and wink calibration.** Built on `feat/wink-calibration`: sensitivity now moves only the thresholds, a second slider moves only the hold time (0.05 to 0.25 s), and Calibrate Winks sets both from three winks per eye. The 70% and 60% margins in `WinkCalibrator.Tuning` are first guesses. Still to do: try calibration on the iPad with real winks and tune the margins.
 
 ## Deferred from Phase 1
 
