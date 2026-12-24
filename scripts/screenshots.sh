@@ -1,13 +1,14 @@
 #!/bin/bash
-# Take simulator screenshots of the main screens, on iPhone and iPad, in light
-# and dark mode and at the largest text size.
+# Take screenshots of the main screens on one simulator, in light and dark mode
+# and at the largest text size.
 #
-# Usage: scripts/screenshots.sh <path to PageTurnClone.app> <output folder>
+# Usage: scripts/screenshots.sh <simulator name> <path to PageTurnClone.app> <output folder>
 
 set -euo pipefail
 
-appPath="$1"
-outputDirectory="$2"
+device="$1"
+appPath="$2"
+outputDirectory="$3"
 bundleIdentifier="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$appPath/Info.plist")"
 mkdir -p "$outputDirectory"
 
@@ -30,31 +31,28 @@ context.closePDF()
 SWIFT
 
 capture() {
-    local device="$1" name="$2"
-    shift 2
+    local name="$1"
+    shift
     xcrun simctl terminate "$device" "$bundleIdentifier" 2>/dev/null || true
     xcrun simctl launch "$device" "$bundleIdentifier" "$@" > /dev/null
-    sleep 6
+    sleep 5
     xcrun simctl io "$device" screenshot "$outputDirectory/$name.png" 2>/dev/null
 }
 
-for device in "iPhone 17 Pro" "iPad (A16)"; do
-    prefix="$(echo "$device" | cut -d' ' -f1)"
-    xcrun simctl bootstatus "$device" -b > /dev/null
-    xcrun simctl install "$device" "$appPath"
-    for style in light dark largest-text; do
-        xcrun simctl ui "$device" appearance "$([ "$style" = dark ] && echo dark || echo light)"
-        xcrun simctl ui "$device" content_size \
-            "$([ "$style" = largest-text ] && echo accessibility-extra-extra-extra-large || echo large)"
-        readerFolder="$(xcrun simctl get_app_container "$device" "$bundleIdentifier" data)/Library/Application Support/Reader"
-        rm -rf "$readerFolder"
-        capture "$device" "$prefix-setup-$style"
-        # Arguments like these override UserDefaults for one launch.
-        capture "$device" "$prefix-empty-$style" -hasCompletedSetup YES
-        mkdir -p "$readerFolder"
-        cp "$samplePath" "$readerFolder/current.pdf"
-        capture "$device" "$prefix-reader-$style" -hasCompletedSetup YES -lastDocumentName "Sample Score"
-    done
-    xcrun simctl shutdown "$device"
+prefix="$(echo "$device" | cut -d' ' -f1)"
+xcrun simctl bootstatus "$device" -b > /dev/null
+xcrun simctl install "$device" "$appPath"
+for style in light dark largest-text; do
+    xcrun simctl ui "$device" appearance "$([ "$style" = dark ] && echo dark || echo light)"
+    xcrun simctl ui "$device" content_size \
+        "$([ "$style" = largest-text ] && echo accessibility-extra-extra-extra-large || echo large)"
+    readerFolder="$(xcrun simctl get_app_container "$device" "$bundleIdentifier" data)/Library/Application Support/Reader"
+    rm -rf "$readerFolder"
+    capture "$prefix-setup-$style"
+    # Arguments like these override UserDefaults for one launch.
+    capture "$prefix-empty-$style" -hasCompletedSetup YES
+    mkdir -p "$readerFolder"
+    cp "$samplePath" "$readerFolder/current.pdf"
+    capture "$prefix-reader-$style" -hasCompletedSetup YES -lastDocumentName "Sample Score"
 done
 ls "$outputDirectory"
