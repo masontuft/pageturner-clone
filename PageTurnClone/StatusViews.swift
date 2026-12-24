@@ -22,6 +22,8 @@ struct GuidanceBanner: View {
     var body: some View {
         if isCompact {
             title
+                // Shrinks only when there is no room, so it is never cut off.
+                .minimumScaleFactor(0.5)
                 .padding(.horizontal, Spacing.medium)
                 .padding(.vertical, Spacing.small)
                 .modifier(StatusPanel())
