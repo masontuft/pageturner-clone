@@ -1,0 +1,58 @@
+# Compiles the app and runs the unit tests on a Mac for every pull request.
+# It has no signing keys and uploads nothing to Apple. The screenshots are of
+# the simulator, for looking over a change without a Mac.
+name: Tests
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: ["claude/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Run tests on iPhone and iPad simulators
+        run: |
+          set -o pipefail
+          for device in "iPhone 17 Pro" "iPad (A16)"; do
+            echo "=== $device"
+            xcodebuild test -project PageTurnClone.xcodeproj -scheme PageTurnClone \
+              -destination "platform=iOS Simulator,name=$device" \
+              -derivedDataPath build/simulator CODE_SIGNING_ALLOWED=NO 2>&1 \
+              | tee -a build.log | grep -E "warning:|error:|Executed|failed|passed|TEST" 
+          done
+
+      - name: Build the device archive, unsigned
+        run: |
+          set -o pipefail
+          xcodebuild archive -project PageTurnClone.xcodeproj -scheme PageTurnClone \
+            -configuration Release -destination 'generic/platform=iOS' \
+            -archivePath build/FacePageTurner.xcarchive CODE_SIGNING_ALLOWED=NO 2>&1 \
+            | tee -a build.log | grep -E "warning:|error:|ARCHIVE"
+
+      - name: Take screenshots
+        run: scripts/screenshots.sh build/simulator/Build/Products/Debug-iphonesimulator/PageTurnClone.app build/screenshots
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: results
+          path: |
+            build.log
+            build/screenshots

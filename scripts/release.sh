@@ -9,6 +9,10 @@
 # saved in Xcode, whose keychain entry keeps breaking. Settings come from
 # .release.env (see .release.env.example), which git ignores.
 #
+# The build is uploaded without the internal-testing-only restriction, so it can
+# go to external TestFlight groups. That choice is fixed at upload: a build
+# uploaded as internal only can never be changed.
+#
 # The script stops on the first failure and never retries. It does not change
 # Info.plist: bump the build number in a pull request, merge it, then release.
 
@@ -59,7 +63,14 @@ archiveDirectory="$HOME/Library/Developer/Xcode/Archives/$(date +%Y-%m-%d)"
 archivePath="$archiveDirectory/FacePageTurner-$buildNumber-$(git rev-parse --short HEAD).xcarchive"
 [ ! -e "$archivePath" ] || fail "$archivePath already exists. Remove it, or bump the build number."
 
+# App Store Connect rejects an upload whose bundle ID has no app record.
+bundleIdentifier="$(xcodebuild -showBuildSettings -project PageTurnClone.xcodeproj -target PageTurnClone \
+    -configuration Release 2>/dev/null | awk '$1 == "PRODUCT_BUNDLE_IDENTIFIER" { print $3; exit }')"
+[ -n "$bundleIdentifier" ] || fail "Could not read the bundle ID from the project."
+
 echo "Checks passed. Releasing $version ($buildNumber) from $(git rev-parse --short HEAD)."
+echo "Bundle ID: $bundleIdentifier. It must match App Information in App Store Connect."
+echo "Audience: internal and external TestFlight testers."
 if [ "$isCheckOnly" = true ]; then
     echo "Check only: nothing archived or uploaded."
     exit 0
@@ -95,7 +106,7 @@ cat > "$workDirectory/ExportOptions.plist" <<PLIST
     <key>teamID</key>
     <string>$ASC_TEAM_ID</string>
     <key>testFlightInternalTestingOnly</key>
-    <true/>
+    <false/>
     <key>uploadSymbols</key>
     <true/>
     <key>stripSwiftSymbols</key>

@@ -21,7 +21,11 @@ final class ReaderTests: XCTestCase {
 
     private func makeStore() throws -> DocumentStore {
         let defaults: UserDefaults = try XCTUnwrap(UserDefaults(suiteName: suiteName))
-        return DocumentStore(directory: folder.appending(path: "Reader"), defaults: defaults)
+        return DocumentStore(
+            directory: folder.appending(path: "Reader"),
+            inbox: folder.appending(path: "Inbox"),
+            defaults: defaults
+        )
     }
 
     private func makePDF(named name: String, pages: Int) throws -> URL {
@@ -76,6 +80,54 @@ final class ReaderTests: XCTestCase {
         XCTAssertNotNil(model.errorMessage)
         XCTAssertEqual(model.documentName, "Sonata")
         XCTAssertEqual(ReaderModel(store: try makeStore()).pageCount, 4)
+    }
+
+    func testASwipeTurnsOnlyWhenItIsLongAndSideways() {
+        XCTAssertEqual(ReaderLayout.swipeTurn(for: CGSize(width: -80, height: 10)), .nextPage)
+        XCTAssertEqual(ReaderLayout.swipeTurn(for: CGSize(width: 80, height: -10)), .previousPage)
+        XCTAssertNil(ReaderLayout.swipeTurn(for: CGSize(width: -30, height: 0)), "Too short")
+        XCTAssertNil(ReaderLayout.swipeTurn(for: CGSize(width: -80, height: 120)), "Mostly vertical")
+    }
+
+    func testATurnAtEitherEndSaysSo() throws {
+        let model: ReaderModel = ReaderModel(store: try makeStore())
+        model.open(try makePDF(named: "Sonata", pages: 2))
+        XCTAssertEqual(model.turn(.previousPage, pagesPerScreen: 1), .atFirstPage)
+        XCTAssertEqual(model.turn(.nextPage, pagesPerScreen: 1), .nextPage)
+        XCTAssertEqual(model.turn(.nextPage, pagesPerScreen: 1), .atLastPage)
+        XCTAssertEqual(model.pageIndex, 1)
+        XCTAssertEqual(model.turn(.previousPage, pagesPerScreen: 1), .previousPage)
+    }
+
+    func testASharedFileIsRemovedFromTheInboxButAPickedFileIsNot() throws {
+        let picked: URL = try makePDF(named: "Picked", pages: 1)
+        let inbox: URL = folder.appending(path: "Inbox")
+        try FileManager.default.createDirectory(at: inbox, withIntermediateDirectories: true)
+        let shared: URL = inbox.appending(path: "Shared.pdf")
+        try FileManager.default.copyItem(at: picked, to: shared)
+
+        let model: ReaderModel = ReaderModel(store: try makeStore())
+        model.open(shared)
+        XCTAssertEqual(model.documentName, "Shared")
+        XCTAssertFalse(FileManager.default.fileExists(atPath: shared.path))
+
+        model.open(picked)
+        XCTAssertEqual(model.documentName, "Picked")
+        XCTAssertTrue(FileManager.default.fileExists(atPath: picked.path))
+    }
+
+    func testTheSavedCopyIsLeftOutOfBackups() throws {
+        let model: ReaderModel = ReaderModel(store: try makeStore())
+        model.open(try makePDF(named: "Sonata", pages: 1))
+        let values: URLResourceValues = try folder.appending(path: "Reader")
+            .resourceValues(forKeys: [.isExcludedFromBackupKey])
+        XCTAssertEqual(values.isExcludedFromBackup, true)
+    }
+
+    func testAPickerFailureIsReported() throws {
+        let model: ReaderModel = ReaderModel(store: try makeStore())
+        model.reportPickerFailure()
+        XCTAssertNotNil(model.errorMessage)
     }
 
     /// The glass panel must stay readable over the darkest and lightest page.

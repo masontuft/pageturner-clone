@@ -3,6 +3,8 @@ import SwiftUI
 /// Gesture choices, and the way to the face test screen.
 struct SettingsView: View {
     @ObservedObject var tracker: FaceTracker
+    @ObservedObject var faceInput: ReaderFaceInput
+    let onGuidanceAction: (FaceGuidance.Action) -> Void
     /// Called with true while the face test is on screen, so the camera runs.
     let onTestingFace: (Bool) -> Void
 
@@ -11,6 +13,8 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
+                guidanceSection
+
                 Section {
                     Picker("Gesture", selection: $tracker.gestureMode) {
                         Text("Wink").tag(GestureMode.wink)
@@ -98,6 +102,25 @@ struct SettingsView: View {
             .toolbar {
                 Button("Done") { dismiss() }
             }
+        }
+    }
+
+    /// Repeats a lasting camera problem here, where there is always room for the
+    /// button that fixes it. A lost face is normal while looking at settings,
+    /// so that is left out.
+    @ViewBuilder
+    private var guidanceSection: some View {
+        if let guidance: FaceGuidance = faceInput.guidance,
+           guidance == .failed || !guidance.staysWhenControlsAreHidden {
+            Section {
+                Text(guidance.detail)
+                if let action: FaceGuidance.Action = guidance.action {
+                    GuidanceActionButton(action: action, onAction: onGuidanceAction)
+                }
+            } header: {
+                Text(guidance.title)
+            }
+            .listRowBackground(Palette.surface.color)
         }
     }
 

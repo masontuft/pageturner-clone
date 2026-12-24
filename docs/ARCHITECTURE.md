@@ -4,7 +4,7 @@ Written on day one, before generating features, per the project-architecture-fil
 
 ## App pattern
 
-SwiftUI with an ObservableObject session layer. Views are functions of state. `FaceTracker` owns the ARKit session and publishes plain numbers. `GestureRecognizer` is pure logic with no ARKit dependency. Views never touch ARKit directly. This is the same split React developers know: state lives in one place, views render it.
+SwiftUI with an ObservableObject session layer. Views are functions of state. `FaceTracker` owns the ARKit session and publishes plain numbers. `GestureRecognizer` is pure logic with no ARKit dependency. `FaceGuidance` is pure logic too: it turns camera permission, session problems, light, and face loss into the one message the reader shows. Views never touch ARKit directly. This is the same split React developers know: state lives in one place, views render it.
 
 ## Stack
 
@@ -19,7 +19,7 @@ SwiftUI with an ObservableObject session layer. Views are functions of state. `F
 
 ## UI style
 
-- Base style: futuristic. Glass on floating controls only, with a solid fallback for reduced transparency. Sheet music is never behind glass.
+- Base style: futuristic. Glass on floating controls only, with a solid fallback for reduced transparency. Messages sit on solid panels. Sheet music is never behind glass.
 - Palette: health, light and dark, following the system appearance. Tokens in `PageTurnClone/DesignTokens.swift`.
 - Type: the system font (SF Pro) with Dynamic Type.
 - `ui-design-mobile` applies to every screen.
@@ -27,7 +27,7 @@ SwiftUI with an ObservableObject session layer. Views are functions of state. `F
 
 ## Deployment
 
-- Signed with Mason's paid Apple Developer account and installed through TestFlight, internal testing. No public App Store release unless Mason decides otherwise later.
+- Signed with Mason's paid Apple Developer account and installed through TestFlight, for internal and external testers. No public App Store release unless Mason decides otherwise later.
 - Deployment target iOS 17.0, iPhone and iPad. PageTurn itself requires iOS 26, but ARKit face tracking exists since iOS 11, so 17.0 covers far more devices.
 - Bundle identifier: `com.masontuft.PageTurnClone`. Change it in Xcode if it collides with anything.
 

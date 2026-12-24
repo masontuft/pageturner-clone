@@ -9,11 +9,14 @@ import SwiftUI
 /// works, and controls at least 44 pt tall.
 struct DebugView: View {
     @ObservedObject var tracker: FaceTracker
-    @State private var isPaused = false
+    @State private var isPaused: Bool = false
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
+#if targetEnvironment(simulator)
+                UnsupportedDeviceNotice()
+#endif
                 statusSection
 #if targetEnvironment(simulator)
                 // Above Last Gesture, so the buttons do not move when
@@ -29,6 +32,9 @@ struct DebugView: View {
             }
             .padding()
         }
+        .foregroundStyle(Palette.text.color)
+        .tint(Palette.text.color)
+        .background(Palette.background.color)
         .navigationTitle("Face Tracking Test")
     }
 
@@ -36,15 +42,14 @@ struct DebugView: View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Tracking Status")
                 .font(.headline)
-            HStack(spacing: 8) {
-                Circle()
-                    .fill(tracker.faceDetected ? Color.green : Color.red)
-                    .frame(width: 12, height: 12)
-                Text(tracker.faceDetected ? "Face Detected" : "No Face in Frame")
-            }
+            // The words and the symbol both change, so color is not the signal.
+            Label(
+                tracker.faceDetected ? "Face Detected" : "No Face in Frame",
+                systemImage: tracker.faceDetected ? "checkmark.circle.fill" : "eye.slash"
+            )
             Text("Keep your face in front of the camera. If you turn away, tracking stops and the gesture detector resets.")
                 .font(.footnote)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Palette.textMuted.color)
         }
     }
 
@@ -57,14 +62,14 @@ struct DebugView: View {
                     .font(.title3)
                 Text("Detected at \(time, style: .time)")
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Palette.textMuted.color)
             } else {
                 Text("None yet. Try a wink or a mouth shift.")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Palette.textMuted.color)
             }
             Text("This screen only tests detection. Gestures here do not turn pages.")
                 .font(.footnote)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Palette.textMuted.color)
         }
     }
 
@@ -89,7 +94,7 @@ struct DebugView: View {
                 .font(.headline)
             Text("The simulator has no face tracking. Each button feeds made-up values to the real detector. Gesture Mode still applies.")
                 .font(.footnote)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Palette.textMuted.color)
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 140))], spacing: 8) {
                 ForEach(SimulatedGesture.allCases, id: \.self) { gesture in
                     Button {
@@ -114,7 +119,7 @@ struct DebugView: View {
                 .font(.headline)
             Text("The highest values since the last reset. Reset, wink one eye, then read them. A gap is how much more one eye closed than the other.")
                 .font(.footnote)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Palette.textMuted.color)
             ForEach(tracker.winkPeaks.displayedValues, id: \.name) { item in
                 HStack {
                     Text(item.name)
@@ -137,7 +142,7 @@ struct DebugView: View {
                 .font(.headline)
             Text("Values run 0 to 1. The rest number is the resting baseline the detector measures against.")
                 .font(.footnote)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Palette.textMuted.color)
             ForEach(tracker.reading.displayedValues, id: \.name) { item in
                 VStack(alignment: .leading, spacing: 4) {
                     HStack {
@@ -146,7 +151,7 @@ struct DebugView: View {
                         if let baseline = tracker.baselines[item.name] {
                             Text("rest \(String(format: "%.2f", baseline))")
                                 .font(.caption)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(Palette.textMuted.color)
                         }
                         Text(String(format: "%.2f", item.value))
                             .monospacedDigit()
@@ -181,6 +186,6 @@ struct DebugView: View {
     private var privacyNote: some View {
         Text("Face data stays on this device. Nothing is recorded or sent anywhere.")
             .font(.footnote)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Palette.textMuted.color)
     }
 }

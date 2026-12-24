@@ -4,28 +4,30 @@ A personal, free replacement for PageTurn, the hands-free sheet music turner. Op
 
 This is a personal tool, not an App Store product. It costs nothing to run on your own devices.
 
-## Phase 0: prove the camera sees your face
+## What it does
 
-This branch is Phase 0 only, the ARKit test harness from the build guide. It does one thing: run an ARKit face tracking session and show the live blend shape values on screen, with the gesture detector wired up so you can see a wink or mouth shift register as a page turn event.
+- Open a PDF from Files, or share one to Face Page Turner from another app. The app keeps one private copy and returns to your page.
+- Wink your right eye for the next page and your left eye to go back. Mouth shifts and swapped eyes are in Settings.
+- Swipe, or tap the page edges, whenever you would rather use a hand. Tap the middle to show or hide the controls.
+- When a gesture cannot work, the screen says why: camera access off, room too dark, face out of view, camera in use by another app, or a device that cannot track a face.
 
-There is no PDF viewer yet. That is Phase 1.
+## Privacy
+
+Camera and face data are processed on the device while a score, Face Test, or Calibrate Winks is open, and are never recorded, saved, or sent anywhere. The app makes no network calls and has no accounts, analytics, or tracking. It saves only the last PDF, its name and page, and your gesture settings. The PDF copy is left out of backups.
 
 ## What you need
 
-- A Mac with Xcode 15 or newer.
-- A physical iPhone or iPad with an A12 Bionic chip or newer. A TrueDepth (Face ID) camera is not required, so an iPad Air qualifies if its chip does. Face tracking cannot run in the simulator.
-- A free Apple ID for signing. The $99/year developer program is not needed to run this on your own devices.
+- A Mac with a current Xcode.
+- An iPhone or iPad with Face ID (the TrueDepth camera), or any model with an A12 Bionic chip or newer. Older iPads on iOS 17, such as the 6th and 7th generation, open and turn pages by hand only.
 
 ## Open and run
 
 1. Open `PageTurnClone.xcodeproj` in Xcode.
-2. Select your iPhone or iPad as the run destination. Do not use a simulator, face tracking needs a real camera.
-3. In Signing and Capabilities, pick your Apple ID as the team. If Xcode asks, change the bundle identifier to something unique to you.
-4. Press Run.
+2. Select your iPhone or iPad as the run destination. In the simulator the app says face tracking is not supported and offers simulated gestures instead.
+3. In Signing and Capabilities, pick your team.
+4. Press Run. The first launch explains the gestures and the camera, then iOS asks for camera access.
 
-The first launch asks for camera permission. Say yes, the app cannot track your face without it.
-
-## What to expect on screen
+## Settings and Face Test
 
 - Tracking Status: Face Detected when your face is in frame, No Face in Frame when it is not.
 - Last Gesture: the most recent page turn event, Next Page or Previous Page, and when it fired.
@@ -44,11 +46,15 @@ Try it: push your lips to the right and hold for a beat, and Last Gesture should
   - `ReaderView.swift`: the main screen, the open PDF and its controls.
   - `ReaderModel.swift`, `ReaderLayout.swift`, `DocumentStore.swift`: page state, page arithmetic, and the saved copy.
   - `PDFPageView.swift`: PDFKit's view wrapped for SwiftUI.
-  - `ReaderFaceInput.swift`: passes gestures and face loss to the reader.
+  - `ReaderFaceInput.swift`: passes gestures, guidance, and page turn messages to the reader.
+  - `SetupView.swift`: the first-launch screen.
+  - `FaceGuidance.swift`: why gestures are not working, and the room light check. Pure logic.
+  - `StatusViews.swift`: the solid message panels.
+  - `CameraPermission.swift`: reads and asks for camera access.
   - `SettingsView.swift`, `GestureSettings.swift`: gesture choices, saved between launches.
   - `FaceTestView.swift`: starts and stops the camera for the debug screen.
   - `DebugView.swift`: the Phase 0 screen.
-  - `FaceTracker.swift`: the ARKit session wrapper. The only file that imports ARKit.
+  - `FaceTracker.swift`: the ARKit session wrapper. The only app file that imports ARKit.
   - `BlendShapeReading.swift`: one frame of blend shape values, no ARKit types.
   - `SimulatedGesture.swift`: made-up frames behind the simulator buttons.
   - `WinkPeaks.swift`: highest wink values since the last reset, for tuning.
@@ -62,11 +68,13 @@ Try it: push your lips to the right and hold for a beat, and Last Gesture should
 
 ## Try it in the simulator
 
-The simulator cannot track a face. It shows Simulated Gestures buttons instead: each one feeds scripted values to the real detector. A real device is still needed to check how well it reads your face.
+The simulator cannot track a face, and the app says so. It also shows Simulated Gestures buttons: each one feeds scripted values to the real detector. A real device is still needed to check how well it reads your face.
 
 ## Run the tests
 
 In Xcode, Product, Test, or press Cmd-U. The tests feed scripted blink, wink, and mouth-shift sequences into the recognizer and check it fires exactly when it should. No device or camera needed.
+
+`.github/workflows/tests.yml` runs the same tests on iPhone and iPad simulators for every pull request, builds the unsigned device archive, and saves screenshots of the main screens.
 
 ## Skills used
 
@@ -100,4 +108,6 @@ The step-by-step guide for the whole app lives outside this repo at `~/workspace
 2. Copy `.release.env.example` to `.release.env` and fill in the key path, key ID, issuer ID, and team ID. Git ignores that file and any `.p8`.
 
 To release: bump `CFBundleVersion` in `PageTurnClone/Info.plist` in a pull request, merge it, then run `scripts/release.sh`. Add `--check` to run only the safety checks. The script stops on the first failure and never retries.
+
+Builds upload without the internal-testing-only restriction, so they can go to external TestFlight groups. That restriction is permanent per build, which is why builds 1 to 6 can never go to external testers. The script prints the bundle ID it is about to upload: it must match App Information in App Store Connect.
 

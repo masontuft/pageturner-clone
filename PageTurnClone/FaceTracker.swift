@@ -25,6 +25,10 @@ final class FaceTracker: NSObject, ObservableObject, ARSessionDelegate {
     @Published private(set) var lastGestureAt: Date?
     @Published private(set) var isSimulating = false
     @Published private(set) var winkPeaks = WinkPeaks()
+    @Published private(set) var isRunning: Bool = false
+    /// Set when the camera session itself stopped, not just the face.
+    @Published private(set) var problem: TrackingProblem?
+    @Published private(set) var isTooDark: Bool = false
 
     @Published var gestureMode: GestureMode {
         didSet {
@@ -67,7 +71,7 @@ final class FaceTracker: NSObject, ObservableObject, ARSessionDelegate {
 
     private let session = ARSession()
     private var recognizer = GestureRecognizer()
-    private var isRunning = false
+    private var lightMonitor: LightMonitor = LightMonitor()
 
     init(settings: GestureSettings = GestureSettings()) {
         self.settings = settings
@@ -84,11 +88,15 @@ final class FaceTracker: NSObject, ObservableObject, ARSessionDelegate {
     }
 
     /// Start the face tracking session. Does nothing on unsupported
-    /// devices, or if the session is already running.
+    /// devices, or if the session is already running. After a failure this
+    /// starts it again.
     func start() {
         guard isSupported, !isRunning else { return }
         let configuration = ARFaceTrackingConfiguration()
         configuration.maximumNumberOfTrackedFaces = 1
+        problem = nil
+        lightMonitor = LightMonitor()
+        isTooDark = false
         session.run(configuration)
         isRunning = true
     }
@@ -99,6 +107,7 @@ final class FaceTracker: NSObject, ObservableObject, ARSessionDelegate {
         guard isRunning else { return }
         session.pause()
         isRunning = false
+        problem = nil
         recognizer.reset()
         faceDetected = false
     }
@@ -175,20 +184,57 @@ final class FaceTracker: NSObject, ObservableObject, ARSessionDelegate {
         }
     }
 
+    /// Only the light level is read. The frame, and the camera image in it,
+    /// is never kept.
+    func session(_ session: ARSession, didUpdate frame: ARFrame) {
+        guard let intensity = frame.lightEstimate?.ambientIntensity else { return }
+        DispatchQueue.main.async { [weak self] in
+            self?.updateLight(ambientIntensity: Double(intensity))
+        }
+    }
+
     func session(_ session: ARSession, didFailWithError error: Error) {
         DispatchQueue.main.async { [weak self] in
-            self?.updateFaceDetected(false)
+            self?.sessionStopped()
         }
     }
 
     func sessionWasInterrupted(_ session: ARSession) {
         DispatchQueue.main.async { [weak self] in
-            self?.updateFaceDetected(false)
+            self?.updateInterrupted(true)
         }
     }
 
     func sessionInterruptionEnded(_ session: ARSession) {
-        // The session resumes on its own. Nothing to do here.
+        // The session resumes on its own, so only the message has to go.
+        DispatchQueue.main.async { [weak self] in
+            self?.updateInterrupted(false)
+        }
+    }
+
+    /// The session ended with an error. ARKit does not restart it, so mark it
+    /// as not running, which lets start() run it again.
+    func sessionStopped() {
+        isRunning = false
+        problem = .failed
+        updateFaceDetected(false)
+    }
+
+    func updateInterrupted(_ isInterrupted: Bool) {
+        if isInterrupted {
+            problem = .interrupted
+            updateFaceDetected(false)
+        } else if problem == .interrupted {
+            problem = nil
+        }
+    }
+
+    /// Publishes only when the answer changes, not 60 times a second.
+    func updateLight(ambientIntensity: Double) {
+        lightMonitor.update(ambientIntensity: ambientIntensity)
+        if isTooDark != lightMonitor.isTooDark {
+            isTooDark = lightMonitor.isTooDark
+        }
     }
 
     /// Translate ARKit's values into a reading where left and right mean the
@@ -212,7 +258,8 @@ final class FaceTracker: NSObject, ObservableObject, ARSessionDelegate {
 
     private func handle(anchors: [ARAnchor]) {
         DispatchQueue.main.async { [weak self] in
-            guard let self else { return }
+            // A frame already on its way when the session stopped is ignored.
+            guard let self, self.isRunning else { return }
             // ARKit can keep sending an anchor for a face it has lost, with
             // isTracked set to false.
             guard let faceAnchor = anchors.compactMap({ $0 as? ARFaceAnchor }).first,
