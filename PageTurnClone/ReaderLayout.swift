@@ -26,6 +26,17 @@ enum ReaderLayout {
         return first == 0 ? pageIndex : first - pagesPerScreen
     }
 
+    /// Sideways distance, in points, before a drag counts as a page swipe.
+    static let minimumSwipeDistance: CGFloat = 50
+
+    /// The turn a finished drag asks for. A swipe left goes forward, like
+    /// turning a paper page. Short or mostly vertical drags turn nothing.
+    static func swipeTurn(for translation: CGSize) -> PageTurnGesture? {
+        guard abs(translation.width) >= minimumSwipeDistance,
+              abs(translation.width) > abs(translation.height) else { return nil }
+        return translation.width < 0 ? .nextPage : .previousPage
+    }
+
     /// The label for the pages on screen, counting from one.
     static func pageLabel(pageIndex: Int, pagesPerScreen: Int, pageCount: Int) -> String {
         let first: Int = firstPageIndex(showing: pageIndex, pagesPerScreen: pagesPerScreen)

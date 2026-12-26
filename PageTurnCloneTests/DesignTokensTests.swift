@@ -35,6 +35,7 @@ final class DesignTokensTests: XCTestCase {
         assertContrast(Palette.text, on: Palette.background, atLeast: 4.5, "text on background")
         assertContrast(Palette.text, on: Palette.surface, atLeast: 4.5, "text on surface")
         assertContrast(Palette.textMuted, on: Palette.background, atLeast: 4.5, "muted text on background")
+        assertContrast(Palette.textMuted, on: Palette.surface, atLeast: 4.5, "muted text on surface")
         assertContrast(Palette.onBrand, on: Palette.brand, atLeast: 4.5, "text on brand")
         assertContrast(Palette.onAccent, on: Palette.accent, atLeast: 4.5, "text on accent")
     }

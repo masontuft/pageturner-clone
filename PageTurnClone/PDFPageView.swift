@@ -11,6 +11,10 @@ struct PDFPageView: UIViewRepresentable {
     func makeUIView(context: Context) -> PDFView {
         let view: PDFView = PDFView()
         view.displaysAsBook = false
+        // No gaps around the page, so the notes are as large as they can be.
+        view.displaysPageBreaks = false
+        view.pageBreakMargins = .zero
+        view.interpolationQuality = .high
         view.backgroundColor = UIColor(Palette.surface.color)
         return view
     }

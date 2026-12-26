@@ -2,8 +2,8 @@ import SwiftUI
 
 /// The face test screen from Phase 0. The reader owns the camera and starts
 /// it for this screen, so both share one session. Shows either the debug view
-/// or the unsupported-device message. The simulator always gets the debug
-/// view, which has buttons that stand in for the camera.
+/// or the unsupported-device message. The simulator gets the message too, with
+/// buttons under it that stand in for the camera.
 struct FaceTestView: View {
     let tracker: FaceTracker
 
@@ -22,19 +22,37 @@ struct FaceTestView: View {
     }
 }
 
-/// Shown on a real device when ARFaceTrackingConfiguration.isSupported is
-/// false, as it is on devices older than the A12 Bionic chip.
+/// Says that this device cannot track a face and that the app still works.
+/// Used on the setup screen, the face test, and the calibration screen.
+struct UnsupportedDeviceNotice: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: Spacing.small) {
+            Label(FaceGuidance.unsupported.title, systemImage: FaceGuidance.unsupported.symbol)
+                .font(.title3.weight(.semibold))
+                .accessibilityAddTraits(.isHeader)
+            Text("Face gestures need a physical iPhone or iPad with Face ID, which uses the TrueDepth camera, or any model with an A12 Bionic chip or newer.")
+#if targetEnvironment(simulator)
+            Text("The Simulator cannot track a face.")
+#endif
+            Text("You can still read your music here. Tap the page edges or swipe to turn pages.")
+        }
+        .font(.body)
+        .padding(Spacing.medium)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .modifier(StatusPanel())
+    }
+}
+
+/// The notice as a whole screen, shown when
+/// ARFaceTrackingConfiguration.isSupported is false.
 struct UnsupportedDeviceView: View {
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                Text("Face Tracking Not Supported")
-                    .font(.title2)
-                Text("Face tracking cannot run here. It needs a physical iPhone or iPad with an A12 Bionic chip or newer.")
-                Text("Run this app on a supported device to see live blend shape values.")
-                    .foregroundStyle(.secondary)
-            }
-            .padding()
+            UnsupportedDeviceNotice()
+                .frame(maxWidth: 560)
+                .padding(Spacing.large)
+                .frame(maxWidth: .infinity)
         }
+        .background(Palette.background.color)
     }
 }
